@@ -3,11 +3,13 @@ import Calendar from "../components/Calendar.jsx";
 import AppointmentPanel from "../components/AppointmentPanel.jsx";
 import { getAppointments } from "../services/appointmentService.js";
 import AppointmentModal from "../components/AppointmentModal.jsx";
+import AppointmentTimersModal from "../components/AppointmentTimersModal.jsx";
 import { isSameDate } from "../utils/dateUtils.js";
 
 const CalendarPage = () => {
     const [editingAppointment, setEditingAppointment] = useState(null);
     const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState(false);
+    const [timedAppointment, setTimedAppointment] = useState(null);
     const [selectedDate, setSelectedDate] = useState(null);
     const [appointments, setAppointments] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -79,6 +81,13 @@ const CalendarPage = () => {
                 />
             )}
 
+            {timedAppointment && (
+                <AppointmentTimersModal
+                    appointment={timedAppointment}
+                    onClose={() => setTimedAppointment(null)}
+                />
+            )}
+
             <Calendar
                 selectedDate={selectedDate}
                 onSelectedDate={handleSetSelectedDate}
@@ -96,6 +105,7 @@ const CalendarPage = () => {
                 onStatusChanged={fetchAppointments}
                 panelState={panelState}
                 setPanelState={setPanelState}
+                onOpenTimers={setTimedAppointment}
                 onEditAppointment={(appointment) => {
                     setEditingAppointment(appointment);
                     setIsAppointmentModalOpen(true);

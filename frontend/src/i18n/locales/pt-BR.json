@@ -69,6 +69,36 @@
     "saveClientError": "Não foi possível salvar o cliente.",
     "clientAppointments": "Agendamentos de {{name}}",
     "noClientAppointments": "Este cliente não possui agendamentos cadastrados.",
+    "timers": {
+        "title": "Cronômetros",
+        "loading": "Carregando cronômetros…",
+        "loadError": "Não foi possível carregar os cronômetros.",
+        "saveError": "Não foi possível confirmar a alteração. Recarregue os cronômetros para consultar o estado salvo.",
+        "conflict": "O cronômetro foi alterado em outra sessão. O estado já foi atualizado.",
+        "retry": "Recarregar cronômetros",
+        "resetWarning": "Ao reiniciar esta etapa, o tempo registrado será apagado.",
+        "confirmResetAction": "Confirmar reinício",
+        "confirmReset": "Apagar o tempo de «{{phase}}» e voltar a zero?",
+        "phases": {
+            "removal": "Remoção",
+            "cuticle_prep": "Preparo de cutícula",
+            "application_finishing": "Aplicação e Acabamento",
+            "polish_art": "Esmaltação/Arte"
+        },
+        "status": {
+            "idle": "Não iniciado",
+            "running": "Em andamento",
+            "paused": "Pausado",
+            "finished": "Finalizado"
+        },
+        "actions": {
+            "start": "Iniciar",
+            "pause": "Pausar",
+            "resume": "Continuar",
+            "finish": "Finalizar",
+            "reset": "Reiniciar"
+        }
+    },
     "status": {
         "scheduled": "Pendente",
         "completed": "Concluído",

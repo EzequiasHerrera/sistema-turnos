@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { deleteAppointment, updateAppointmentPayment, updateAppointmentStatus } from "../services/appointmentService.js";
 import { formatoReales } from "../utils/currencyUtils.js";
 
-const AppointmentItem = ({ appointment, onStatusChanged, onEditAppointment, isMenuOpen, setIsMenuOpen }) => {
+const AppointmentItem = ({ appointment, onStatusChanged, onEditAppointment, onOpenTimers, isMenuOpen, setIsMenuOpen }) => {
     const { t, i18n } = useTranslation();
     const locale = i18n.resolvedLanguage === "pt-BR" ? "pt-BR" : "es-AR";
 
@@ -209,6 +209,17 @@ const AppointmentItem = ({ appointment, onStatusChanged, onEditAppointment, isMe
                     </strong>
                 </div>
             </div>
+
+            <button
+                type="button"
+                className="appointment-timers-button appointment-timers-trigger"
+                onClick={() => {
+                    setIsMenuOpen(false);
+                    onOpenTimers(appointment);
+                }}
+            >
+                {t("timers.title")}
+            </button>
         </div>
     );
 };

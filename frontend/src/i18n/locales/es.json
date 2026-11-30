@@ -69,6 +69,36 @@
     "saveClientError": "No se pudo guardar el cliente.",
     "clientAppointments": "Turnos de {{name}}",
     "noClientAppointments": "Este cliente no tiene turnos registrados.",
+    "timers": {
+        "title": "Cronómetros",
+        "loading": "Cargando cronómetros…",
+        "loadError": "No se pudieron cargar los cronómetros.",
+        "saveError": "No se pudo confirmar el cambio. Recargá los cronómetros para consultar el estado guardado.",
+        "conflict": "El cronómetro cambió en otra sesión. Ya podés ver el estado actualizado.",
+        "retry": "Recargar cronómetros",
+        "resetWarning": "Si reiniciás esta fase, se borrará el tiempo registrado.",
+        "confirmResetAction": "Confirmar reinicio",
+        "confirmReset": "¿Borrar el tiempo de «{{phase}}» y volver a cero?",
+        "phases": {
+            "removal": "Remoción",
+            "cuticle_prep": "Preparación de cutícula",
+            "application_finishing": "Aplicación y acabado",
+            "polish_art": "Esmaltado y decoración"
+        },
+        "status": {
+            "idle": "Sin iniciar",
+            "running": "En marcha",
+            "paused": "En pausa",
+            "finished": "Finalizado"
+        },
+        "actions": {
+            "start": "Iniciar",
+            "pause": "Pausar",
+            "resume": "Continuar",
+            "finish": "Finalizar",
+            "reset": "Reiniciar"
+        }
+    },
     "status": {
         "scheduled": "Pendiente",
         "completed": "Completado",

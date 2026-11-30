@@ -2,7 +2,7 @@ import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import AppointmentItem from "./AppointmentItem.jsx";
 
-const AppointmentPanel = ({ selectedDate, appointments, loading, error, onStatusChanged, panelState, setPanelState, onEditAppointment }) => {
+const AppointmentPanel = ({ selectedDate, appointments, loading, error, onStatusChanged, panelState, setPanelState, onEditAppointment, onOpenTimers }) => {
     const { t, i18n } = useTranslation();
     const locale = i18n.resolvedLanguage === "pt-BR" ? "pt-BR" : "es-AR";
 
@@ -35,6 +35,7 @@ const AppointmentPanel = ({ selectedDate, appointments, loading, error, onStatus
                 appointment={appointment}
                 onStatusChanged={onStatusChanged}
                 onEditAppointment={onEditAppointment}
+                onOpenTimers={onOpenTimers}
                 isMenuOpen={openMenuId === appointment.id}
                 setIsMenuOpen={(isOpen) => {
                     setOpenMenuId(isOpen ? appointment.id : null);

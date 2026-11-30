@@ -1,0 +1,125 @@
+@use './variables' as *;
+
+.appointment-timers-context {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: $spacing-xs $spacing-sm;
+    margin: 0 0 $spacing-md;
+    overflow-wrap: anywhere;
+
+    span {
+        font-size: 0.875rem;
+    }
+}
+
+.appointment-timers-message {
+    margin: 0 0 $spacing-sm;
+    color: #9c2633;
+    font-size: 0.875rem;
+}
+
+.appointment-timers {
+    display: grid;
+    gap: $spacing-sm;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.appointment-timers-button {
+    min-height: 44px;
+    padding: $spacing-xs $spacing-sm;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    background: $color-surface;
+    color: $color-text;
+    font-size: 0.875rem;
+    font-weight: 600;
+
+    &:focus-visible {
+        outline: 2px solid #774363;
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        opacity: 0.55;
+        cursor: default;
+    }
+
+    &--primary {
+        border-color: $color-primary;
+        background: $color-primary;
+    }
+
+    &--danger {
+        color: #9c2633;
+    }
+}
+
+.appointment-timers-trigger {
+    align-self: flex-start;
+    background: rgba($color-primary, 0.23);
+}
+
+.appointment-timer {
+    padding: $spacing-sm;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+
+    &--running {
+        border-color: $color-primary-hover;
+        background: rgba($color-primary, 0.18);
+    }
+
+    &__header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: $spacing-xs $spacing-sm;
+    }
+
+    h3 {
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    &__status {
+        font-size: 0.875rem;
+        color: #5d5e6c;
+    }
+
+    &--running &__status {
+        color: #774363;
+    }
+
+    &--finished &__status {
+        color: $color-success;
+    }
+
+    &__time {
+        margin-inline-start: auto;
+        font-size: 1.25rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $spacing-xs;
+        margin-top: $spacing-sm;
+    }
+
+    &__confirmation {
+        margin-top: $spacing-sm;
+        padding-top: $spacing-sm;
+        border-top: 1px solid $color-border;
+        font-size: 0.875rem;
+
+        p {
+            margin: 0;
+        }
+    }
+}

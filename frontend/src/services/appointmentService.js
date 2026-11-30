@@ -24,6 +24,28 @@ export const getAppointmentsByClientId = async (clientId) => {
     return response.json();
 };
 
+export const getAppointmentTimers = async (id, signal) => {
+    const response = await fetch(`${API_URL}appointments/${id}/timers`, { signal });
+
+    if (!response.ok) throw new Error("No se pudieron obtener los cronómetros");
+
+    return response.json();
+};
+
+export const updateAppointmentTimer = async (id, phase, action, version) => {
+    const response = await fetch(`${API_URL}appointments/${id}/timers/${phase}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, version }),
+    });
+
+    if (!response.ok && response.status !== 409) {
+        throw new Error("No se pudo actualizar el cronómetro");
+    }
+
+    return { snapshot: await response.json(), conflict: response.status === 409 };
+};
+
 // CREATE APPOINTMENT
 export const createAppointment = async (appointmentData) => {
     const response = await fetch(`${API_URL}appointments`, {
