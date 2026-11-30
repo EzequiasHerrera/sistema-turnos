@@ -11,11 +11,13 @@ import {
     updateAppointmentPayment,
     deleteAppointment
 } from '../controllers/appointmentController.js';
+import { getAppointmentTimers, updateAppointmentTimer } from '../controllers/appointmentTimerController.js';
 
 const router = Router();
 
 router.get('/', getAppointments);
 router.get('/client/:client_id', getAppointmentsByClientId);
+router.get('/:id/timers', getAppointmentTimers);
 router.get('/:id', getAppointmentById);
 
 router.post('/', createAppointment);
@@ -24,6 +26,7 @@ router.put('/:id', updateAppointment);
 
 router.patch('/:id/status', updateAppointmentStatus);
 router.patch('/:id/payment', updateAppointmentPayment);
+router.patch('/:id/timers/:phase', updateAppointmentTimer);
 
 router.delete('/:id', deleteAppointment);
 

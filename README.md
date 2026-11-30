@@ -254,6 +254,23 @@ npm start
 Esto ejecuta `node src/index.js`. El puerto y cualquier configuración
 adicional dependen del código de entrada.
 
+## Cronómetros por turno
+
+Con la tabla `appointments` creada, aplicá
+[`backend/migrations/001_appointment_timers.sql`](backend/migrations/001_appointment_timers.sql)
+en el entorno de PostgreSQL antes de desplegar el backend y luego el frontend.
+La migración agrega una tabla vinculada a los turnos existentes.
+Si `appointments.id` todavía carece de una restricción de unicidad, la agrega
+en la misma transacción.
+
+El frontend obtiene las fases con `GET /api/appointments/:id/timers` y ejecuta
+acciones con `PATCH /api/appointments/:id/timers/:phase`. Cada cambio envía la
+acción y la versión de la fase consultada. Si la versión cambió, la API devuelve
+`409` con el estado actualizado.
+
+Para probarlo localmente, configurá `VITE_API_URL=http://localhost:3000` en el
+frontend y apuntá `DATABASE_URL` a la base de desarrollo en el backend.
+
 ## Despliegue
 
 El backend está desplegado en Vercel y utiliza Neon como base de datos
