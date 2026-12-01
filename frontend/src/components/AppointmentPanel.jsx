@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import AppointmentItem from "./AppointmentItem.jsx";
+import DailySchedule from "./DailySchedule.jsx";
 
 const AppointmentPanel = ({ selectedDate, appointments, loading, error, onStatusChanged, panelState, setPanelState, onEditAppointment, onOpenTimers }) => {
     const { t, i18n } = useTranslation();
@@ -9,6 +10,20 @@ const AppointmentPanel = ({ selectedDate, appointments, loading, error, onStatus
     const [openMenuId, setOpenMenuId] = useState(null);
     const panelRef = useRef(null);
     const dragRef = useRef(null);
+
+    const renderAppointment = (appointment) => (
+        <AppointmentItem
+            key={appointment.id}
+            appointment={appointment}
+            onStatusChanged={onStatusChanged}
+            onEditAppointment={onEditAppointment}
+            onOpenTimers={onOpenTimers}
+            isMenuOpen={openMenuId === appointment.id}
+            setIsMenuOpen={(isOpen) => {
+                setOpenMenuId(isOpen ? appointment.id : null);
+            }}
+        />
+    );
 
     const renderAppointments = () => {
         if (loading) {
@@ -19,29 +34,13 @@ const AppointmentPanel = ({ selectedDate, appointments, loading, error, onStatus
             return <p>{t("appointmentsError")}</p>;
         }
 
-        if (appointments.length === 0) {
+        if (selectedDate) {
             return (
-                <p>
-                    {selectedDate
-                        ? t("noAppointmentsForDate")
-                        : t("noAppointments")}
-                </p>
+                <DailySchedule date={selectedDate} appointments={appointments} renderAppointment={renderAppointment} />
             );
         }
 
-        return appointments.map((appointment) => (
-            <AppointmentItem
-                key={appointment.id}
-                appointment={appointment}
-                onStatusChanged={onStatusChanged}
-                onEditAppointment={onEditAppointment}
-                onOpenTimers={onOpenTimers}
-                isMenuOpen={openMenuId === appointment.id}
-                setIsMenuOpen={(isOpen) => {
-                    setOpenMenuId(isOpen ? appointment.id : null);
-                }}
-            />
-        ));
+        return appointments.length ? appointments.map(renderAppointment) : <p>{t("noAppointments")}</p>;
     };
 
     const getPosition = (state) => {
@@ -141,7 +140,7 @@ const AppointmentPanel = ({ selectedDate, appointments, loading, error, onStatus
                         : t("allAppointments")}
                 </h1>
 
-                <div className="appointments-content">
+                <div className="appointments-content" key={selectedDate?.toDateString() ?? "all"}>
                     {renderAppointments()}
                 </div>
             </section>

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import CalendarPage from "./pages/CalendarPage.jsx";
 import ClientsPage from "./pages/ClientsPage.jsx";
 import FinancesPage from "./pages/FinancesPage.jsx";
+import TimesPage from "./pages/TimesPage.jsx";
 import logo from "./assets/logo.jpg";
 
 function App() {
@@ -45,6 +46,16 @@ function App() {
                 >
                     {t("finances")}
                 </NavLink>
+
+                <NavLink
+                    to="/times"
+                    end
+                    className={({ isActive }) =>
+                        `nav-button ${isActive ? "is-active" : ""}`
+                    }
+                >
+                    {t("times.navigation")}
+                </NavLink>
             </nav>
 
             <div className="language-selector">
@@ -67,6 +78,7 @@ function App() {
                 <Route path="/" element={<CalendarPage />} />
                 <Route path="/clients" element={<ClientsPage />} />
                 <Route path="/finances" element={<FinancesPage />} />
+                <Route path="/times" element={<TimesPage />} />
             </Routes>
         </main>
     );

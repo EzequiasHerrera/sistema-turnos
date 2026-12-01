@@ -4,7 +4,7 @@ import AppointmentPanel from "../components/AppointmentPanel.jsx";
 import { getAppointments } from "../services/appointmentService.js";
 import AppointmentModal from "../components/AppointmentModal.jsx";
 import AppointmentTimersModal from "../components/AppointmentTimersModal.jsx";
-import { isSameDate } from "../utils/dateUtils.js";
+import { appointmentOverlapsDate, isSameDate } from "../utils/dateUtils.js";
 
 const CalendarPage = () => {
     const [editingAppointment, setEditingAppointment] = useState(null);
@@ -51,17 +51,9 @@ const CalendarPage = () => {
         };
     }, []);
 
-    const dailyAppointments = appointments.filter((appointment) => {
-        if (!selectedDate) return true;
-
-        const appointmentDate = new Date(appointment.start_time);
-
-        return (
-            selectedDate.getFullYear() === appointmentDate.getFullYear() &&
-            selectedDate.getMonth() === appointmentDate.getMonth() &&
-            selectedDate.getDate() === appointmentDate.getDate()
-        );
-    });
+    const dailyAppointments = selectedDate
+        ? appointments.filter((appointment) => appointmentOverlapsDate(appointment, selectedDate))
+        : appointments;
 
     return (
         <>

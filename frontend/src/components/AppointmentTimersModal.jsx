@@ -2,18 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Modal from "./Modal.jsx";
 import { getAppointmentTimers, updateAppointmentTimer } from "../services/appointmentService.js";
+import { formatDuration, timerPhases } from "../utils/appointmentTimers.js";
 
-const phases = ["removal", "cuticle_prep", "application_finishing", "polish_art"];
 const idleTimer = { status: "idle", elapsed_ms: 0, started_at: null, version: 0 };
 const primaryActions = { idle: "start", running: "pause", paused: "resume" };
-
-const formatDuration = (elapsedMs) => {
-    const seconds = Math.floor(elapsedMs / 1000);
-
-    return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
-        .map((part) => String(part).padStart(2, "0"))
-        .join(":");
-};
 
 const AppointmentTimersModal = ({ appointment, onClose }) => {
     const { t, i18n } = useTranslation();
@@ -104,7 +96,7 @@ const AppointmentTimersModal = ({ appointment, onClose }) => {
 
             {snapshot && (
                 <ul className="appointment-timers" aria-busy={saving}>
-                    {phases.map((phase) => {
+                    {timerPhases.map((phase) => {
                         const timer = snapshot.timers[phase] ?? idleTimer;
                         const action = primaryActions[timer.status];
                         const canFinish = timer.status === "running" || timer.status === "paused";

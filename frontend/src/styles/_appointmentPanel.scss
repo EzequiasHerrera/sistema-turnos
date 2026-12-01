@@ -65,6 +65,10 @@
 
     &.half {
         transform: translateY(30dvh);
+
+        .appointments-content {
+            margin-bottom: 30dvh;
+        }
     }
 
     &.closed {
@@ -103,6 +107,68 @@
         overscroll-behavior: contain;
         flex: 1;
         min-height: 0;
+    }
+}
+
+.daily-schedule {
+    &__hours {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__hour {
+        display: grid;
+        grid-template-columns: 3.125rem minmax(0, 1fr);
+        align-items: start;
+        gap: $spacing-xs;
+        min-height: 2.75rem;
+        padding: $spacing-sm 0;
+        border-top: 1px solid $color-border;
+
+        time {
+            font-size: 0.875rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    &__entries,
+    &__outside {
+        display: grid;
+        gap: $spacing-sm;
+        min-width: 0;
+    }
+
+    &__outside {
+        margin-block: $spacing-sm;
+
+        h2 {
+            margin: 0;
+            font-size: 0.875rem;
+        }
+    }
+
+    &__empty {
+        font-size: 0.875rem;
+        color: #5d5e6c;
+    }
+
+    &__continuing {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $spacing-xs $spacing-sm;
+        padding: $spacing-xs $spacing-sm;
+        border-radius: $radius-sm;
+        background: rgba($color-primary, 0.26);
+        font-size: 0.875rem;
+        overflow-wrap: anywhere;
+    }
+
+    .appointment-item {
+        margin: 0;
+        padding: $spacing-md;
+        overflow-wrap: anywhere;
     }
 }
 

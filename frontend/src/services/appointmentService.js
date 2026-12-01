@@ -32,6 +32,14 @@ export const getAppointmentTimers = async (id, signal) => {
     return response.json();
 };
 
+export const getAppointmentTimerHistory = async (signal) => {
+    const response = await fetch(`${API_URL}appointments/timer-history`, { signal });
+
+    if (!response.ok) throw new Error("No se pudo obtener el historial de tiempos");
+
+    return response.json();
+};
+
 export const updateAppointmentTimer = async (id, phase, action, version) => {
     const response = await fetch(`${API_URL}appointments/${id}/timers/${phase}`, {
         method: "PATCH",

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getCalendarDays } from "../utils/calendarUtils.js";
-import { isSameDate } from "../utils/dateUtils.js";
+import { appointmentOverlapsDate, isSameDate } from "../utils/dateUtils.js";
 
 const Calendar = ({ selectedDate, onSelectedDate, appointments, setEditingAppointment, setIsAppointmentModalOpen }) => {
     const { t, i18n } = useTranslation();
@@ -19,13 +19,7 @@ const Calendar = ({ selectedDate, onSelectedDate, appointments, setEditingAppoin
 
     const formattedMonthTitle = monthTitle.charAt(0).toUpperCase() + monthTitle.slice(1);
 
-    const hasAppointments = (date) => {
-        return appointments.some((appointment) => {
-            const appointmentDate = new Date(appointment.start_time);
-
-            return isSameDate(date, appointmentDate);
-        });
-    };
+    const hasAppointments = (date) => appointments.some((appointment) => appointmentOverlapsDate(appointment, date));
 
     const changeMonth = (offset) => {
         setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + offset, 1));
