@@ -268,6 +268,10 @@ acciones con `PATCH /api/appointments/:id/timers/:phase`. Cada cambio envía la
 acción y la versión de la fase consultada. Si la versión cambió, la API devuelve
 `409` con el estado actualizado.
 
+La pantalla de tiempos usa `GET /api/appointments/timer-history` para comparar
+las fases finalizadas, ordenadas por la fecha de cada turno. Se excluyen los
+turnos cancelados.
+
 Para probarlo localmente, configurá `VITE_API_URL=http://localhost:3000` en el
 frontend y apuntá `DATABASE_URL` a la base de desarrollo en el backend.
 

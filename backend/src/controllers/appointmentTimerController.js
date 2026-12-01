@@ -32,6 +32,26 @@ const getSnapshot = async (db, id) => {
   return { timers, server_now: rows[0].server_now };
 };
 
+export const getAppointmentTimerHistory = async (req, res) => {
+  try {
+    const { rows } = await pool.query(`
+      SELECT timer.appointment_id, appointment.start_time, timer.phase, timer.elapsed_ms
+      FROM appointment_timers AS timer
+      JOIN appointments AS appointment ON appointment.id = timer.appointment_id
+      WHERE timer.status = 'finished' AND appointment.status <> 'cancelled'
+      ORDER BY appointment.start_time, appointment.id
+    `);
+
+    return res.set('Cache-Control', 'no-store').json(rows.map((row) => ({
+      ...row,
+      elapsed_ms: Number(row.elapsed_ms),
+    })));
+  } catch (error) {
+    console.error(error);
+    return res.sendStatus(500);
+  }
+};
+
 export const getAppointmentTimers = async (req, res) => {
   const { id } = req.params;
   if (!isValidId(id)) return res.sendStatus(400);

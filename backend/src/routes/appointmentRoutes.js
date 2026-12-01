@@ -11,11 +11,12 @@ import {
     updateAppointmentPayment,
     deleteAppointment
 } from '../controllers/appointmentController.js';
-import { getAppointmentTimers, updateAppointmentTimer } from '../controllers/appointmentTimerController.js';
+import { getAppointmentTimerHistory, getAppointmentTimers, updateAppointmentTimer } from '../controllers/appointmentTimerController.js';
 
 const router = Router();
 
 router.get('/', getAppointments);
+router.get('/timer-history', getAppointmentTimerHistory);
 router.get('/client/:client_id', getAppointmentsByClientId);
 router.get('/:id/timers', getAppointmentTimers);
 router.get('/:id', getAppointmentById);
