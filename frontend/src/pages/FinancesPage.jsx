@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getAppointments } from "../services/appointmentService.js";
 import { formatoReales } from "../utils/currencyUtils.js";
-import { isSameDate } from "../utils/dateUtils.js";
+import { isSameDate, parseAppointmentTime } from "../utils/dateUtils.js";
+
+const balanceDue = ({ status, expected_amount, received_amount }) =>
+    status === "cancelled" ? 0 : Math.max(0, Math.round(100 * (Number(expected_amount ?? 0) - Number(received_amount ?? 0))) / 100);
 
 const FinancesPage = () => {
     const { t, i18n } = useTranslation();
@@ -16,7 +19,7 @@ const FinancesPage = () => {
     const today = new Date();
 
     const filteredAppointments = appointments.filter((appointment) => {
-        const appointmentDate = new Date(appointment.start_time);
+        const appointmentDate = parseAppointmentTime(appointment.start_time);
 
         if (period === "day") {
             return isSameDate(appointmentDate, today);
@@ -80,14 +83,7 @@ const FinancesPage = () => {
             return acc + Number(appointment.received_amount ?? 0);
         }, 0);
 
-    const totalPending = filteredAppointments
-        .filter(appointment => appointment.status !== "cancelled")
-        .reduce((acc, appointment) => {
-            const expected = Number(appointment.expected_amount ?? 0);
-            const received = Number(appointment.received_amount ?? 0);
-
-            return acc + Math.max(0, expected - received);
-        }, 0);
+    const totalPending = filteredAppointments.reduce((total, appointment) => total + balanceDue(appointment), 0);
 
     const totalAppointments = filteredAppointments.length;
 
@@ -108,9 +104,12 @@ const FinancesPage = () => {
         ? (totalReceivedOnCash / totalReceived) * 100
         : 0;
 
-    const paidAppointments = filteredAppointments
-        .filter(appointment => Number(appointment.received_amount) > 0)
-        .sort((a, b) => new Date(b.start_time) - new Date(a.start_time));
+    const sortedAppointments = [...filteredAppointments]
+        .sort((a, b) => parseAppointmentTime(b.start_time) - parseAppointmentTime(a.start_time));
+    const groups = [
+        { title: "paidPayments", empty: "noPayments", rows: sortedAppointments.filter(row => Number(row.received_amount) > 0 && balanceDue(row) === 0), pending: false },
+        { title: "pendingPayment", empty: "noPendingPayments", rows: sortedAppointments.filter(row => balanceDue(row) > 0), pending: true },
+    ];
 
     const formatPercentage = (value) => {
         return new Intl.NumberFormat(locale, {
@@ -234,39 +233,29 @@ const FinancesPage = () => {
                     <article className="finance-card">
                         <h2>{t("paymentDetails")}</h2>
 
-                        {paidAppointments.length === 0 ? (
-                            <p className="finances-empty">
-                                {t("noPayments")}
-                            </p>
-                        ) : (
-                            <div className="finances-history">
-                                {paidAppointments.map(appointment => (
-                                    <div
-                                        className="finance-transaction"
-                                        key={appointment.id}
-                                    >
+                        {groups.map(({ title, empty, rows, pending }) => (
+                            <section className="finances-history" key={title}>
+                                <h3>{t(title)}</h3>
+                                {rows.length === 0 && <p className="finances-empty">{t(empty)}</p>}
+                                {rows.map(row => (
+                                    <div className="finance-transaction" key={row.id}>
                                         <div>
-                                            <strong>{appointment.name}</strong>
-                                            <small>
-                                                {new Date(appointment.start_time)
-                                                    .toLocaleDateString(locale)}
-                                            </small>
+                                            <strong>{row.name}</strong>
+                                            <small>{parseAppointmentTime(row.start_time).toLocaleDateString(locale)}</small>
                                         </div>
-
                                         <div>
-                                            <strong>
-                                                {formatoReales.format(appointment.received_amount)}
-                                            </strong>
-                                            <small>
-                                                {appointment.payment_method === "pix"
-                                                    ? "PIX"
-                                                    : t("cash")}
-                                            </small>
+                                            <strong>{formatoReales.format(pending ? balanceDue(row) : row.received_amount)}</strong>
+                                            {pending && Number(row.received_amount) > 0 && (
+                                                <small>{t("paymentAlreadyReceived", { amount: formatoReales.format(row.received_amount) })}</small>
+                                            )}
+                                            {!pending && row.payment_method && (
+                                                <small>{row.payment_method === "pix" ? "PIX" : t("cash")}</small>
+                                            )}
                                         </div>
                                     </div>
                                 ))}
-                            </div>
-                        )}
+                            </section>
+                        ))}
                     </article>
                 </>
             )}

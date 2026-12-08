@@ -14,6 +14,8 @@ const formatDateForInput = (date) => {
     return `${year}-${month}-${day}`;
 };
 
+const normalizeTime = (value) => value.length === 4 ? value.slice(0, 2) + ":" + value.slice(2) : value;
+
 const AppointmentModal = ({ selectedDate, appointment = null, onClose, onCreated }) => {
     const { t } = useTranslation();
 
@@ -63,15 +65,18 @@ const AppointmentModal = ({ selectedDate, appointment = null, onClose, onCreated
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (formData.end_time <= formData.start_time) {
+        const startTime = normalizeTime(formData.start_time);
+        const endTime = normalizeTime(formData.end_time);
+
+        if (endTime <= startTime) {
             alert(t("invalidTimeRange"));
             return;
         }
 
         const appointmentData = {
             client_id: Number(formData.client_id),
-            start_time: `${formData.date}T${formData.start_time}:00`,
-            end_time: `${formData.date}T${formData.end_time}:00`,
+            start_time: `${formData.date}T${startTime}:00`,
+            end_time: `${formData.date}T${endTime}:00`,
             notes: formData.notes,
             expected_amount: Number(formData.expected_amount)
         };
@@ -223,7 +228,11 @@ const AppointmentModal = ({ selectedDate, appointment = null, onClose, onCreated
                     <div className="appointment-modal__field">
                         <label htmlFor="start_time">{t("from")}</label>
                         <input
-                            type="time"
+                            type="text"
+                            inputMode="numeric"
+                            pattern="(?:[01][0-9]|2[0-3]):?[0-5][0-9]"
+                            aria-describedby="appointment-time-hint"
+                            placeholder="08:30"
                             id="start_time"
                             name="start_time"
                             value={formData.start_time}
@@ -236,7 +245,11 @@ const AppointmentModal = ({ selectedDate, appointment = null, onClose, onCreated
                     <div className="appointment-modal__field">
                         <label htmlFor="end_time">{t("to")}</label>
                         <input
-                            type="time"
+                            type="text"
+                            inputMode="numeric"
+                            pattern="(?:[01][0-9]|2[0-3]):?[0-5][0-9]"
+                            aria-describedby="appointment-time-hint"
+                            placeholder="08:30"
                             id="end_time"
                             name="end_time"
                             value={formData.end_time}

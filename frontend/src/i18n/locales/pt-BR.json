@@ -147,6 +147,10 @@
     "completed": "Concluídos",
     "pending": "Pendentes",
     "cancelled": "Cancelados",
+    "appointmentTimeHint": "Digite quatro dígitos no formato de 24 horas, por exemplo 0830.",
+    "paidPayments": "Pagos",
+    "noPendingPayments": "Não há valores a receber neste período.",
+    "paymentAlreadyReceived": "Já recebido {{amount}}",
     "paymentDetails": "Detalhes dos recebimentos",
     "noPayments": "Não há recebimentos neste período."
 }
