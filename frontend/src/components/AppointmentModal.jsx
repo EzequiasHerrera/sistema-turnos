@@ -14,7 +14,34 @@ const formatDateForInput = (date) => {
     return `${year}-${month}-${day}`;
 };
 
-const normalizeTime = (value) => value.length === 4 ? value.slice(0, 2) + ":" + value.slice(2) : value;
+const clockOptions = (size) => Array.from({ length: size }, (_, index) => String(index).padStart(2, "0"));
+const hours = clockOptions(24);
+const minutes = clockOptions(60);
+
+const TimeSelect = ({ label, value, disabled, onChange }) => {
+    const { t } = useTranslation();
+    const [hour = "", minute = ""] = value.split(":");
+
+    return (
+        <fieldset className="appointment-modal__time">
+            <legend>{label}</legend>
+            <div className="appointment-modal__hours">
+                <select aria-label={label + " · " + t("clockHour")} value={hour}
+                    onChange={(event) => onChange(event.target.value + ":" + (minute || "00"))}
+                    required disabled={disabled}>
+                    <option value="" disabled>{t("clockHour")}</option>
+                    {hours.map((option) => <option key={option}>{option}</option>)}
+                </select>
+                <select aria-label={label + " · " + t("clockMinute")} value={minute}
+                    onChange={(event) => onChange(hour + ":" + event.target.value)}
+                    required disabled={disabled}>
+                    <option value="" disabled>{t("clockMinute")}</option>
+                    {minutes.map((option) => <option key={option}>{option}</option>)}
+                </select>
+            </div>
+        </fieldset>
+    );
+};
 
 const AppointmentModal = ({ selectedDate, appointment = null, onClose, onCreated }) => {
     const { t } = useTranslation();
@@ -65,8 +92,7 @@ const AppointmentModal = ({ selectedDate, appointment = null, onClose, onCreated
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        const startTime = normalizeTime(formData.start_time);
-        const endTime = normalizeTime(formData.end_time);
+        const { start_time: startTime, end_time: endTime } = formData;
 
         if (endTime <= startTime) {
             alert(t("invalidTimeRange"));
@@ -224,41 +250,15 @@ const AppointmentModal = ({ selectedDate, appointment = null, onClose, onCreated
                     />
                 </div>
 
-                <div className="appointment-modal__hours">
-                    <div className="appointment-modal__field">
-                        <label htmlFor="start_time">{t("from")}</label>
-                        <input
-                            type="text"
-                            inputMode="numeric"
-                            pattern="(?:[01][0-9]|2[0-3]):?[0-5][0-9]"
-                            aria-describedby="appointment-time-hint"
-                            placeholder="08:30"
-                            id="start_time"
-                            name="start_time"
-                            value={formData.start_time}
-                            onChange={handleChange}
-                            required
-                            disabled={isWaitingForResponse}
-                        />
-                    </div>
-
-                    <div className="appointment-modal__field">
-                        <label htmlFor="end_time">{t("to")}</label>
-                        <input
-                            type="text"
-                            inputMode="numeric"
-                            pattern="(?:[01][0-9]|2[0-3]):?[0-5][0-9]"
-                            aria-describedby="appointment-time-hint"
-                            placeholder="08:30"
-                            id="end_time"
-                            name="end_time"
-                            value={formData.end_time}
-                            onChange={handleChange}
-                            required
-                            disabled={isWaitingForResponse}
-                        />
-                    </div>
-                </div>
+                {["start_time", "end_time"].map((field) => (
+                    <TimeSelect
+                        key={field}
+                        label={t(field === "start_time" ? "from" : "to")}
+                        value={formData[field]}
+                        disabled={isWaitingForResponse}
+                        onChange={(value) => setFormData((previous) => ({ ...previous, [field]: value }))}
+                    />
+                ))}
 
                 <div className="appointment-modal__field">
                     <label htmlFor="notes">{t("notes")}</label>

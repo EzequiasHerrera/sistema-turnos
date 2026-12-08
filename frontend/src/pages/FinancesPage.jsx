@@ -7,6 +7,8 @@ import { isSameDate, parseAppointmentTime } from "../utils/dateUtils.js";
 const balanceDue = ({ status, expected_amount, received_amount }) =>
     status === "cancelled" ? 0 : Math.max(0, Math.round(100 * (Number(expected_amount ?? 0) - Number(received_amount ?? 0))) / 100);
 
+const sameMonth = (date, month) => date.getMonth() === month.getMonth() && date.getFullYear() === month.getFullYear();
+
 const FinancesPage = () => {
     const { t, i18n } = useTranslation();
     const locale = i18n.resolvedLanguage === "pt-BR" ? "pt-BR" : "es-AR";
@@ -16,7 +18,15 @@ const FinancesPage = () => {
     const [appointments, setAppointments] = useState([]);
     const [period, setPeriod] = useState("month");
 
+    const [monthOffset, setMonthOffset] = useState(0);
+    const [paymentView, setPaymentView] = useState(0);
     const today = new Date();
+    const selectedMonth = new Date(today.getFullYear(), today.getMonth() + monthOffset, 1);
+    const previousMonth = new Date(today.getFullYear(), today.getMonth() + monthOffset - 1, 1);
+    const monthLabel = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
+    const previousRevenue = appointments.reduce((sum, row) =>
+        sum + (sameMonth(parseAppointmentTime(row.start_time), previousMonth) ? Number(row.received_amount ?? 0) : 0), 0);
+
 
     const filteredAppointments = appointments.filter((appointment) => {
         const appointmentDate = parseAppointmentTime(appointment.start_time);
@@ -26,10 +36,7 @@ const FinancesPage = () => {
         }
 
         if (period === "month") {
-            return (
-                appointmentDate.getMonth() === today.getMonth() &&
-                appointmentDate.getFullYear() === today.getFullYear()
-            );
+            return sameMonth(appointmentDate, selectedMonth);
         }
 
         if (period === "week") {
@@ -111,6 +118,8 @@ const FinancesPage = () => {
         { title: "pendingPayment", empty: "noPendingPayments", rows: sortedAppointments.filter(row => balanceDue(row) > 0), pending: true },
     ];
 
+    const { empty, rows, pending } = groups[paymentView];
+
     const formatPercentage = (value) => {
         return new Intl.NumberFormat(locale, {
             style: "percent",
@@ -150,6 +159,14 @@ const FinancesPage = () => {
                         {t("month")}
                     </button>
                 </div>
+                {period === "month" && (
+                    <div className="finances-period finances-month">
+                        <button type="button" aria-label={t("previousMonth")} onClick={() => setMonthOffset(offset => offset - 1)}>‹</button>
+                        <strong aria-live="polite">{monthLabel.format(selectedMonth)}</strong>
+                        <button type="button" aria-label={t("nextMonth")} disabled={monthOffset === 0}
+                            onClick={() => setMonthOffset(offset => Math.min(0, offset + 1))}>›</button>
+                    </div>
+                )}
             </header>
 
             {loading ? (
@@ -162,6 +179,9 @@ const FinancesPage = () => {
                         <article className="finance-card received">
                             <span>{t("totalReceived")}</span>
                             <strong>{formatoReales.format(totalReceived)}</strong>
+                            {period === "month" && (
+                                <small>{t("previousMonth")}, {monthLabel.format(previousMonth)} · {formatoReales.format(previousRevenue)}</small>
+                            )}
                         </article>
 
                         <article className="finance-card">
@@ -233,9 +253,14 @@ const FinancesPage = () => {
                     <article className="finance-card">
                         <h2>{t("paymentDetails")}</h2>
 
-                        {groups.map(({ title, empty, rows, pending }) => (
-                            <section className="finances-history" key={title}>
-                                <h3>{t(title)}</h3>
+                        <div className="finances-period" role="group" aria-label={t("paymentDetails")}>
+                            {groups.map(({ title }, index) => (
+                                <button type="button" key={title} aria-pressed={paymentView === index}
+                                    className={paymentView === index ? "active" : ""}
+                                    onClick={() => setPaymentView(index)}>{t(title)}</button>
+                            ))}
+                        </div>
+                        <section className="finances-history" aria-label={t(groups[paymentView].title)}>
                                 {rows.length === 0 && <p className="finances-empty">{t(empty)}</p>}
                                 {rows.map(row => (
                                     <div className="finance-transaction" key={row.id}>
@@ -254,9 +279,28 @@ const FinancesPage = () => {
                                         </div>
                                     </div>
                                 ))}
-                            </section>
-                        ))}
+                        </section>
                     </article>
+                    {period === "month" && (
+                        <article className="finance-card">
+                            <h2>{t("monthAppointments")}</h2>
+                            {sortedAppointments.length === 0 && <p className="finances-empty">{t("noAppointments")}</p>}
+                            <div className="finances-history">
+                                {sortedAppointments.map((row) => (
+                                    <div className="finance-transaction" key={row.id}>
+                                        <div>
+                                            <strong>{row.name}</strong>
+                                            <small>{parseAppointmentTime(row.start_time).toLocaleDateString(locale)} · {row.start_time.slice(11, 16)}</small>
+                                        </div>
+                                        <div>
+                                            <strong>{t("status." + row.status)}</strong>
+                                            <small>{t("received")} · {formatoReales.format(row.received_amount ?? 0)}</small>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </article>
+                    )}
                 </>
             )}
         </section>

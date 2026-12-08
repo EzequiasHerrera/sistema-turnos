@@ -188,3 +188,15 @@
     text-align: center;
     padding: 1rem 0;
 }
+.finances-month {
+    align-items: center;
+    justify-content: space-between;
+
+    button {
+        flex: 0 0 44px;
+        min-height: 44px;
+        font-size: 1.25rem;
+
+        &:disabled { opacity: 0.4; }
+    }
+}
