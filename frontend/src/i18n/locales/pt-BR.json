@@ -35,6 +35,7 @@
         "login": "Entrar",
         "enter": "Entrar",
         "welcome": "Que bom ter você aqui!",
+        "calendarWelcome": "Boas-vindas, {{username}}!",
         "welcomeMessage": "Entre na sua conta para organizar o dia e ter seus agendamentos sempre à mão.",
         "username": "Usuário",
         "password": "Senha",

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { accountRequest } from "../services/accountService.js";
 import { subscriptionDays } from "../utils/subscription.js";
 import { AccountContext } from "../accountContext.js";
@@ -28,6 +29,7 @@ function PasswordField({ id, name, label, ...props }) {
 
 export default function AccountGate({ children }) {
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const [account, setAccount] = useState(undefined);
     const [status, setStatus] = useState("");
     const [busy, setBusy] = useState(false);
@@ -61,7 +63,9 @@ export default function AccountGate({ children }) {
                 password: form.get("password"),
                 remember: form.has("remember"),
             });
-            setAccount(await accountRequest("me"));
+            const profile = await accountRequest("me");
+            navigate(profile.isAdmin ? "/admin" : "/", { replace: true });
+            setAccount(profile);
         } catch (error) {
             setStatus(error.status === 401 ? "invalidLogin" : error.status === 429 ? "rateLimit" : "error");
         } finally {

@@ -16,6 +16,13 @@ body.calendar-page-active {
     }
 }
 
+.calendar-welcome {
+    margin: 0;
+    flex-shrink: 0;
+    font-size: clamp(1.125rem, 5vw, 1.5rem);
+    overflow-wrap: anywhere;
+}
+
 .calendar-panel {
     display: flex;
     flex-direction: column;

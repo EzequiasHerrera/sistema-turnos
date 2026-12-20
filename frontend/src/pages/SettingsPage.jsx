@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAccount } from "../accountContext.js";
 import { accountRequest } from "../services/accountService.js";
 import { accentTextColor } from "../utils/accentTextColor.js";
-import logo from "../assets/logo.jpg";
+import ProfileAvatar from "../components/ProfileAvatar.jsx";
 
 const defaultSlot = { start: "08:00", end: "20:00" };
 const defaultSchedule = () => [null, defaultSlot, defaultSlot, defaultSlot, defaultSlot, defaultSlot, null];
@@ -19,12 +19,11 @@ async function readAvatar(file) {
         canvas.width = 256;
         canvas.height = 256;
         const context = canvas.getContext("2d");
-        context.fillStyle = "#ffffff";
-        context.fillRect(0, 0, 256, 256);
-        const scale = 256 / Math.max(bitmap.width, bitmap.height);
-        const width = bitmap.width * scale;
-        const height = bitmap.height * scale;
-        context.drawImage(bitmap, (256 - width) / 2, (256 - height) / 2, width, height);
+        context.fillStyle = "#e4e4e8";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        const size = Math.min(bitmap.width, bitmap.height);
+        context.drawImage(bitmap, (bitmap.width - size) / 2, (bitmap.height - size) / 2, size, size,
+            0, 0, canvas.width, canvas.height);
         return canvas.toDataURL("image/jpeg", 0.85);
     } finally {
         bitmap.close();
@@ -85,7 +84,7 @@ export default function SettingsPage() {
             <h1>{t("account.settings")}</h1>
             <form className="finance-card account-card" onSubmit={save}>
                 <label className="account-avatar">
-                    <img src={avatar || logo} alt="" />
+                    <ProfileAvatar src={avatar} />
                     {t("account.photo")}
                     <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={async (event) => {
                         const file = event.target.files[0];

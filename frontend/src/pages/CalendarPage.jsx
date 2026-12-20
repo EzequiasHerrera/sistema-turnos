@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useAccount } from "../accountContext.js";
 import Calendar from "../components/Calendar.jsx";
 import AppointmentPanel from "../components/AppointmentPanel.jsx";
 import { getAppointments } from "../services/appointmentService.js";
@@ -7,6 +9,8 @@ import AppointmentTimersModal from "../components/AppointmentTimersModal.jsx";
 import { appointmentOverlapsDate, isSameDate } from "../utils/dateUtils.js";
 
 const CalendarPage = () => {
+    const { t } = useTranslation();
+    const { username } = useAccount();
     const [editingAppointment, setEditingAppointment] = useState(null);
     const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState(false);
     const [timedAppointment, setTimedAppointment] = useState(null);
@@ -80,6 +84,7 @@ const CalendarPage = () => {
                 />
             )}
 
+            <h1 className="calendar-welcome">{t("account.calendarWelcome", { username })}</h1>
             <Calendar
                 selectedDate={selectedDate}
                 onSelectedDate={handleSetSelectedDate}

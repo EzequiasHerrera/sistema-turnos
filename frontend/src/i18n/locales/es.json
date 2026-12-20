@@ -35,6 +35,7 @@
         "login": "Iniciar sesión",
         "enter": "Entrar",
         "welcome": "¡Qué bueno verte!",
+        "calendarWelcome": "¡Bienvenido, {{username}}!",
         "welcomeMessage": "Ingresá a tu cuenta para organizar tu día y tener tus turnos a mano.",
         "username": "Usuario",
         "password": "Contraseña",

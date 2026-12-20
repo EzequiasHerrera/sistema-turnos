@@ -103,12 +103,45 @@ hr {
   flex-shrink: 0;
 }
 
-.nav-logo {
+.profile-avatar {
+  position: relative;
+  display: block;
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  object-fit: cover;
   flex-shrink: 0;
+  overflow: hidden;
+  background: #e4e4e8;
+
+  &:empty::before,
+  &:empty::after {
+    content: "";
+    position: absolute;
+    background: #777985;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  &:empty::before {
+    width: 30%;
+    aspect-ratio: 1;
+    top: 19%;
+    border-radius: 50%;
+  }
+
+  &:empty::after {
+    top: 56%;
+    width: 67%;
+    height: 50%;
+    border-radius: 50% 50% 0 0;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 }
 
 .nav-button {
@@ -156,7 +189,7 @@ hr {
     gap: 4px;
   }
 
-  .nav-logo {
+  .profile-link .profile-avatar {
     width: 32px;
     height: 32px;
   }
@@ -415,12 +448,9 @@ hr {
 
 .account-avatar { cursor: pointer; }
 
-.account-avatar img {
+.account-avatar .profile-avatar {
   width: 72px;
   height: 72px;
-  border-radius: 50%;
-  object-fit: contain;
-  background: white;
 }
 
 .account-work-times .appointment-modal__hours { gap: .25rem; }

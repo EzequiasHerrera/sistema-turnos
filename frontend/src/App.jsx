@@ -8,7 +8,7 @@ import AdminPage from "./pages/AdminPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 import { useAccount } from "./accountContext.js";
 import { accentTextColor } from "./utils/accentTextColor.js";
-import logo from "./assets/logo.jpg";
+import ProfileAvatar from "./components/ProfileAvatar.jsx";
 
 function App() {
     const { t, i18n } = useTranslation();
@@ -22,7 +22,7 @@ function App() {
         <main className="app" style={{ "--account-accent": accent, "--account-accent-ink": accentTextColor(accent, accentText) }}>
             <nav className="main-navigation" aria-label={t("navigation")}>
                 <NavLink to="/settings" className="profile-link" aria-label={t("account.settings")}>
-                    <img src={avatar || logo} alt="" className="nav-logo" />
+                    <ProfileAvatar src={avatar} />
                 </NavLink>
 
                 {links.map(([path, label]) => (
