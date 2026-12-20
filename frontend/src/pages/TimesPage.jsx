@@ -1,12 +1,14 @@
 import { useAccount } from "../accountContext.js";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { getAppointmentTimerHistory } from "../services/appointmentService.js";
 import { formatDuration } from "../utils/appointmentTimers.js";
 import { parseAppointmentTime } from "../utils/dateUtils.js";
 
 const TimesPage = () => {
     const { phases: definitions } = useAccount();
+    const hasPhases = definitions.length > 0;
     const { t, i18n } = useTranslation();
     const locale = i18n.resolvedLanguage === "pt-BR" ? "pt-BR" : "es-AR";
     const [measurements, setMeasurements] = useState(null);
@@ -15,6 +17,7 @@ const TimesPage = () => {
     const [selectedPhase, setSelectedPhase] = useState(null);
 
     useEffect(() => {
+        if (!hasPhases) return;
         const controller = new AbortController();
 
         getAppointmentTimerHistory(controller.signal)
@@ -24,7 +27,7 @@ const TimesPage = () => {
             });
 
         return () => controller.abort();
-    }, [loadAttempt]);
+    }, [hasPhases, loadAttempt]);
 
     const phases = definitions.map(({ id: key, name }) => {
         const history = measurements?.filter((row) => row.phase === key) ?? [];
@@ -39,7 +42,7 @@ const TimesPage = () => {
     const shortDate = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit" });
     const fullDate = new Intl.DateTimeFormat(locale, { dateStyle: "short" });
 
-    const historyWithChanges = activePhase.history.map((row, index, history) => {
+    const historyWithChanges = (activePhase?.history ?? []).map((row, index, history) => {
         const previous = history[index - 1];
         const changeSeconds = previous
             ? Math.floor(row.elapsed_ms / 1000) - Math.floor(previous.elapsed_ms / 1000)
@@ -55,7 +58,13 @@ const TimesPage = () => {
                 <p>{t("times.description")}</p>
             </header>
 
-            {loadError && (
+            {!hasPhases && (
+                <div className="times-page__panel">
+                    <p>{t("account.noPhases")}</p>
+                    <Link className="nav-button account-action" to="/settings">{t("account.settings")}</Link>
+                </div>
+            )}
+            {hasPhases && loadError && (
                 <div className="times-page__panel">
                     <p role="alert">{t("times.error")}</p>
                     <button
@@ -70,9 +79,8 @@ const TimesPage = () => {
                     </button>
                 </div>
             )}
-            {!measurements && !loadError && <p role="status">{t("times.loading")}</p>}
+            {hasPhases && !measurements && !loadError && <p role="status">{t("times.loading")}</p>}
 
-            {measurements && !activePhase && <p>{t("account.noPhases")}</p>}
             {measurements && activePhase && (
                 <>
                     <section aria-labelledby="phase-averages">

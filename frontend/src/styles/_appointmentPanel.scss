@@ -160,7 +160,7 @@
         gap: $spacing-xs $spacing-sm;
         padding: $spacing-xs $spacing-sm;
         border-radius: $radius-sm;
-        background: rgba($color-primary, 0.26);
+        background: color-mix(in srgb, $color-primary 26%, transparent);
         font-size: 0.875rem;
         overflow-wrap: anywhere;
     }

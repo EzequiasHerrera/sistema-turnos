@@ -33,7 +33,7 @@
             &:focus {
                 outline: none;
                 border-color: $color-primary;
-                box-shadow: 0 0 0 3px rgba($color-primary, 0.15);
+                box-shadow: 0 0 0 3px color-mix(in srgb, $color-primary 15%, transparent);
             }
         }
     }
@@ -44,7 +44,7 @@
         border: none;
         border-radius: $radius-md;
         background: $color-primary;
-        color: $color-surface;
+        color: $color-on-primary;
         font: inherit;
         font-weight: 600;
         box-shadow: $shadow-button-primary;

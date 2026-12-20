@@ -58,7 +58,7 @@ button {
   background-color: transparent;
 
   &:focus-visible {
-    outline: 3px solid rgba($color-primary, 0.35);
+    outline: 3px solid color-mix(in srgb, $color-primary 35%, transparent);
     outline-offset: 3px;
   }
 }
@@ -140,9 +140,9 @@ hr {
 
   &.is-active {
     background: $color-primary;
-    border-color: rgba($color-primary-hover, 0.9);
-    color: $color-text;
-    box-shadow: 0 4px 12px rgba($color-primary, 0.2);
+    border-color: color-mix(in srgb, $color-primary-hover 90%, transparent);
+    color: $color-on-primary;
+    box-shadow: 0 4px 12px color-mix(in srgb, $color-primary 20%, transparent);
   }
 
   @media (max-width: $breakpoint-mobile) {
@@ -191,7 +191,7 @@ hr {
 
     &.active {
       background: $color-primary;
-      color: white;
+      color: $color-on-primary;
     }
   }
 }
@@ -218,14 +218,6 @@ hr {
 }
 
 .app {
-  .nav-button.is-active,
-  .appointment-modal__submit,
-  .appointment-timers-button--primary,
-  .add-appointment {
-    background: var(--account-accent, #e1c5d7);
-    color: CanvasText;
-  }
-
   .calendar-day.day-closed,
   .daily-schedule__hour.day-closed {
     background: #ddd;
@@ -338,7 +330,7 @@ hr {
     height: 1.25rem;
     margin: 0;
     flex-shrink: 0;
-    accent-color: #774367;
+    accent-color: $color-primary-ink;
     cursor: pointer;
   }
 }
@@ -355,7 +347,7 @@ hr {
     cursor: wait;
   }
 
-  &--primary { background: var(--account-accent, #{$color-primary}); color: $color-text; }
+  &--primary { background: $color-primary; color: $color-on-primary; }
   &--save { background: #18734b; color: white; }
   &--danger { background: #b32d38; color: white; }
   &--warning { background: #f7d979; color: #3c2900; }
@@ -402,6 +394,15 @@ hr {
 .account-card fieldset:not(.appointment-modal__time) {
   min-width: 0;
   border: 1px solid #d6d6d6;
+}
+
+.account-accent-select {
+  min-height: 44px;
+  padding-inline: $spacing-md;
+  border: 1px solid #cecbd5;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  color: $color-text;
 }
 
 .account-work-day + .account-work-day { border-top: 1px solid #e5e5e5; }

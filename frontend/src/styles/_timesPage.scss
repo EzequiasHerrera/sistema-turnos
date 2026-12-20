@@ -41,12 +41,12 @@
         overflow-wrap: anywhere;
 
         &[aria-pressed="true"] {
-            background: #f4e9f0;
-            border-color: #8b5876;
+            background: color-mix(in srgb, $color-primary 23%, white);
+            border-color: $color-primary-ink;
         }
 
         &:focus-visible {
-            outline-color: #8b5876;
+            outline-color: $color-primary-ink;
         }
 
         strong {
@@ -61,7 +61,8 @@
         border-radius: $radius-md;
         background: $color-surface;
 
-        p + button {
+        p + button,
+        p + a {
             margin-top: $spacing-sm;
         }
     }
@@ -89,10 +90,10 @@
             height: var(--elapsed);
             min-height: 2px;
             border-radius: $radius-sm $radius-sm 0 0;
-            background: #b987a5;
+            background: $color-primary;
 
             &:last-child {
-                background: #774363;
+                background: $color-primary-ink;
             }
         }
     }

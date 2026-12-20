@@ -38,7 +38,7 @@
     font-weight: 600;
 
     &:focus-visible {
-        outline: 2px solid #774363;
+        outline: 2px solid $color-primary-ink;
         outline-offset: 2px;
     }
 
@@ -50,6 +50,7 @@
     &--primary {
         border-color: $color-primary;
         background: $color-primary;
+        color: $color-on-primary;
     }
 
     &--danger {
@@ -59,7 +60,7 @@
 
 .appointment-timers-trigger {
     align-self: flex-start;
-    background: rgba($color-primary, 0.23);
+    background: color-mix(in srgb, $color-primary 23%, transparent);
 }
 
 .appointment-timer {
@@ -69,7 +70,7 @@
 
     &--running {
         border-color: $color-primary-hover;
-        background: rgba($color-primary, 0.18);
+        background: color-mix(in srgb, $color-primary 18%, transparent);
     }
 
     &__header {
@@ -91,7 +92,7 @@
     }
 
     &--running &__status {
-        color: #774363;
+        color: $color-primary-ink;
     }
 
     &--finished &__status {

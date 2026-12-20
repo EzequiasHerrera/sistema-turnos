@@ -7,18 +7,19 @@ import TimesPage from "./pages/TimesPage.jsx";
 import AdminPage from "./pages/AdminPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 import { useAccount } from "./accountContext.js";
+import { accentTextColor } from "./utils/accentTextColor.js";
 import logo from "./assets/logo.jpg";
 
 function App() {
     const { t, i18n } = useTranslation();
 
-    const { accent, avatar, isAdmin } = useAccount();
+    const { accent, accentText, avatar, isAdmin } = useAccount();
     const links = isAdmin
         ? [["/admin", "account.admin"]]
         : [["/", "calendar"], ["/clients", "clients"], ["/finances", "finances"], ["/times", "times.navigation"]];
 
     return (
-        <main className="app" style={{ "--account-accent": accent }}>
+        <main className="app" style={{ "--account-accent": accent, "--account-accent-ink": accentTextColor(accent, accentText) }}>
             <nav className="main-navigation" aria-label={t("navigation")}>
                 <NavLink to="/settings" className="profile-link" aria-label={t("account.settings")}>
                     <img src={avatar || logo} alt="" className="nav-logo" />

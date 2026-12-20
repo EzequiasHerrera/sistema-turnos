@@ -45,7 +45,7 @@
 
         &:focus-within {
             border-color: $color-primary;
-            box-shadow: 0 0 0 3px rgba($color-primary, 0.15);
+            box-shadow: 0 0 0 3px color-mix(in srgb, $color-primary 15%, transparent);
         }
 
         .create-client-button {
@@ -58,7 +58,7 @@
             border: none;
             border-radius: $radius-circle;
             background: $color-primary;
-            color: #ffffff;
+            color: $color-on-primary;
             font-size: 1.5rem;
             font-weight: 300;
             line-height: 1;
@@ -148,7 +148,7 @@
             border: none;
             border-radius: $radius-md;
             background: transparent;
-            color: $color-primary;
+            color: $color-primary-ink;
             font: inherit;
             font-size: 0.8rem;
             font-weight: 500;
@@ -156,7 +156,7 @@
             white-space: nowrap;
 
             &:hover {
-                background: rgba($color-primary, 0.08);
+                background: color-mix(in srgb, $color-primary 8%, transparent);
             }
 
             &.delete-button {

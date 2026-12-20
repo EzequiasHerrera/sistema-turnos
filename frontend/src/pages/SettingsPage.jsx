@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAccount } from "../accountContext.js";
 import { accountRequest } from "../services/accountService.js";
+import { accentTextColor } from "../utils/accentTextColor.js";
 import logo from "../assets/logo.jpg";
 
 const defaultSlot = { start: "08:00", end: "20:00" };
@@ -34,6 +35,7 @@ export default function SettingsPage() {
     const { t, i18n } = useTranslation();
     const account = useAccount();
     const [color, setColor] = useState(account.accent);
+    const [accentText, setAccentText] = useState(account.accentText ?? "auto");
     const [avatar, setAvatar] = useState(account.avatar);
     const [limited, setLimited] = useState(account.workHours !== null);
     const [schedule, setSchedule] = useState(account.workHours ?? defaultSchedule);
@@ -54,7 +56,7 @@ export default function SettingsPage() {
         setBusy(true);
         try {
             const workHours = account.isAdmin ? account.workHours : limited ? schedule : null;
-            account.setAccount(await accountRequest("settings", "PUT", { accent: color, avatar, workHours }));
+            account.setAccount(await accountRequest("settings", "PUT", { accent: color, accentText, avatar, workHours }));
             setStatus("saved");
         } catch {
             setStatus("error");
@@ -96,6 +98,18 @@ export default function SettingsPage() {
                 </label>
                 {avatar && <button type="button" onClick={() => setAvatar(null)}>{t("account.removePhoto")}</button>}
                 <label>{t("account.color")}<input type="color" value={color} onChange={(event) => setColor(event.target.value)} /></label>
+                <label>
+                    {t("account.accentText")}
+                    <select className="account-accent-select" value={accentText} onChange={(event) => setAccentText(event.target.value)}>
+                        <option value="auto">{t("account.accentTextAuto")}</option>
+                        <option value="light">{t("account.accentTextLight")}</option>
+                        <option value="dark">{t("account.accentTextDark")}</option>
+                    </select>
+                </label>
+                <span className="nav-button account-action account-action--primary" style={{
+                    "--account-accent": color,
+                    "--account-accent-ink": accentTextColor(color, accentText),
+                }}>{t("account.accentPreview")}</span>
                 {!account.isAdmin && <fieldset>
                     <legend>{t("account.workHours")}</legend>
                     <label className="account-check"><input type="checkbox" checked={limited} onChange={(event) => setLimited(event.target.checked)} />{t("account.limitHours")}</label>

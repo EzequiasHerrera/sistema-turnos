@@ -1,5 +1,7 @@
-$color-primary: #e1c5d7;
-$color-primary-hover: #b5a7b6;
+$color-primary: var(--account-accent, #e1c5d7);
+$color-on-primary: var(--account-accent-ink, #000);
+$color-primary-ink: color-mix(in srgb, $color-primary 43%, #202235);
+$color-primary-hover: color-mix(in srgb, $color-primary 88%, #202235);
 
 $color-background: #d3d3d8;
 $color-surface: #ffffff;
@@ -35,7 +37,7 @@ $spacing-4xl: 50px;
 $shadow-soft: 0 6px 24px rgba(32, 34, 53, 0.055);
 $shadow-button: 0 3px 10px rgba(32, 34, 53, 0.08);
 $shadow-highlight-inset: inset 0 1px 0 rgba(255, 255, 255, 0.35);
-$shadow-button-primary: 0 6px 16px rgba($color-primary, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+$shadow-button-primary: 0 6px 16px color-mix(in srgb, $color-primary 22%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 
 $glass-background: rgba(255, 255, 255, 0.76);
 $glass-border: rgba(255, 255, 255, 0.95);
