@@ -25,7 +25,7 @@ async function profile(account) {
   const { rows } = await accountDatabase(account.id).query(
     'SELECT phase AS id, name FROM appointment_phases ORDER BY created_at, phase'
   );
-  return { username: account.username, accent: account.accent, avatar: account.avatar, workHours: account.work_hours, phases: rows, isAdmin: account.is_admin, subscription };
+  return { username: account.username, accent: account.accent, accentText: account.accent_text, avatar: account.avatar, workHours: account.work_hours, phases: rows, isAdmin: account.is_admin, subscription };
 }
 
 async function requireSession(req, res, next) {
@@ -33,7 +33,7 @@ async function requireSession(req, res, next) {
   if (!token || !/^[a-f0-9]{64}$/.test(token)) return res.sendStatus(401);
   const tokenHash = digest(token);
   const { rows: [account] } = await pool.query(
-    `SELECT account.id, account.username, account.accent, account.avatar, account.work_hours,
+    `SELECT account.id, account.username, account.accent, account.accent_text, account.avatar, account.work_hours,
        account.is_admin, account.temporary_password_until, account.last_paid_on::text, account.subscription_due_on::text
      FROM app_sessions session JOIN app_accounts account ON account.id = session.account_id
      WHERE session.token_hash = $1 AND session.session_version = account.session_version AND session.expires_at > now() AND account.password_hash IS NOT NULL AND account.suspended_at IS NULL
@@ -133,8 +133,9 @@ router.use(requireActiveAccount);
 router.use('/admin', adminRoutes);
 
 router.put('/settings', async (req, res) => {
-  const { accent, avatar, workHours } = req.body ?? {};
-  if (typeof accent !== 'string' || !/^#[a-f0-9]{6}$/i.test(accent) || !validSchedule(workHours) ||
+  const { accent, accentText, avatar, workHours } = req.body ?? {};
+  if ((accentText !== undefined && !['auto', 'light', 'dark'].includes(accentText)) ||
+      typeof accent !== 'string' || !/^#[a-f0-9]{6}$/i.test(accent) || !validSchedule(workHours) ||
       !(avatar === null || (typeof avatar === 'string' && avatar.length <= 360000 &&
         /^data:image\/jpeg;base64,\/9j\/[a-z0-9+/]+={0,2}$/i.test(avatar)))) {
     return res.sendStatus(400);
@@ -142,9 +143,10 @@ router.put('/settings', async (req, res) => {
 
   const { rows: [account] } = await pool.query(
     `WITH locked AS (SELECT pg_advisory_xact_lock(80231, hashtext($1::uuid::text)))
-     UPDATE app_accounts SET accent = $2, avatar = $3, work_hours = $4::jsonb
-     FROM locked WHERE id = $1 RETURNING id, username, accent, avatar, work_hours, is_admin, last_paid_on::text, subscription_due_on::text`,
-    [req.account.id, accent, avatar, JSON.stringify(workHours)]
+     UPDATE app_accounts SET accent = $2, avatar = $3, work_hours = $4::jsonb,
+       accent_text = COALESCE($5::text, accent_text)
+     FROM locked WHERE id = $1 RETURNING id, username, accent, accent_text, avatar, work_hours, is_admin, last_paid_on::text, subscription_due_on::text`,
+    [req.account.id, accent, avatar, JSON.stringify(workHours), accentText ?? null]
   );
   res.json(await profile(account));
 });
