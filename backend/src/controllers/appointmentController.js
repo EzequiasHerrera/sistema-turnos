@@ -1,5 +1,4 @@
 
-import pool from '../config/db.js';
 
 // VALIDATE AMOUNT
 const isValidAmount = (amount) => {
@@ -15,7 +14,7 @@ const isValidAmount = (amount) => {
 // GET APPOINTMENTS
 export const getAppointments = async (req, res) => {
   try {
-    const result = await pool.query(`
+    const result = await req.db.query(`
       SELECT
         appointments.*,
         clients.name,
@@ -39,7 +38,7 @@ export const getAppointmentById = async (req, res) => {
   const { id } = req.params;
 
   try {
-    const result = await pool.query(`
+    const result = await req.db.query(`
       SELECT
         appointments.*,
         clients.name,
@@ -68,7 +67,7 @@ export const getAppointmentsByClientId = async (req, res) => {
   const { client_id } = req.params;
 
   try {
-    const result = await pool.query(`
+    const result = await req.db.query(`
       SELECT
         appointments.*,
         clients.name,
@@ -136,7 +135,7 @@ export const createAppointment = async (req, res) => {
   }
 
   try {
-    const clientResult = await pool.query(`
+    const clientResult = await req.db.query(`
       SELECT id
       FROM clients
       WHERE id = $1
@@ -149,7 +148,7 @@ export const createAppointment = async (req, res) => {
       });
     }
 
-    const appointmentConflictResult = await pool.query(`
+    const appointmentConflictResult = await req.db.query(`
       SELECT id
       FROM appointments
       WHERE start_time < $2
@@ -163,7 +162,7 @@ export const createAppointment = async (req, res) => {
       });
     }
 
-    const result = await pool.query(`
+    const result = await req.db.query(`
       INSERT INTO appointments (
         client_id,
         start_time,
@@ -184,6 +183,9 @@ export const createAppointment = async (req, res) => {
     res.status(201).json(result.rows[0]);
 
   } catch (error) {
+    if (error.code === 'P0001' && error.message === 'outside_work_hours') {
+      return res.status(409).json({ code: 'outside_work_hours' });
+    }
     if (error.code === "23P01") {
       return res.status(409).json({
         error: "El horario se superpone con otro turno existente"
@@ -247,7 +249,7 @@ export const updateAppointment = async (req, res) => {
   }
 
   try {
-    const existingAppointment = await pool.query(`
+    const existingAppointment = await req.db.query(`
       SELECT id
       FROM appointments
       WHERE id = $1
@@ -259,7 +261,7 @@ export const updateAppointment = async (req, res) => {
       });
     }
 
-    const clientResult = await pool.query(`
+    const clientResult = await req.db.query(`
       SELECT id
       FROM clients
       WHERE id = $1
@@ -272,7 +274,7 @@ export const updateAppointment = async (req, res) => {
       });
     }
 
-    const appointmentConflictResult = await pool.query(`
+    const appointmentConflictResult = await req.db.query(`
       SELECT id
       FROM appointments
       WHERE start_time < $2
@@ -287,7 +289,7 @@ export const updateAppointment = async (req, res) => {
       });
     }
 
-    const result = await pool.query(`
+    const result = await req.db.query(`
       UPDATE appointments
       SET client_id = $2,
           start_time = $3,
@@ -314,6 +316,9 @@ export const updateAppointment = async (req, res) => {
     res.json(result.rows[0]);
 
   } catch (error) {
+    if (error.code === 'P0001' && error.message === 'outside_work_hours') {
+      return res.status(409).json({ code: 'outside_work_hours' });
+    }
     if (error.code === "23P01") {
       return res.status(409).json({
         error: "El horario se superpone con otro turno existente"
@@ -337,7 +342,7 @@ export const updateAppointmentStatus = async (req, res) => {
   }
 
   try {
-    const result = await pool.query(`
+    const result = await req.db.query(`
       UPDATE appointments
       SET status = $2
       WHERE id = $1
@@ -353,6 +358,9 @@ export const updateAppointmentStatus = async (req, res) => {
     res.json(result.rows[0]);
 
   } catch (error) {
+    if (error.code === 'P0001' && error.message === 'outside_work_hours') {
+      return res.status(409).json({ code: 'outside_work_hours' });
+    }
     console.error(error);
     res.status(500).json({
       error: "Error al modificar estado de turno"
@@ -397,7 +405,7 @@ export const updateAppointmentPayment = async (req, res) => {
     Number(received_amount) === 0 ? null : payment_method;
 
   try {
-    const result = await pool.query(`
+    const result = await req.db.query(`
       UPDATE appointments
       SET received_amount = $2,
           payment_method = $3
@@ -430,7 +438,7 @@ export const deleteAppointment = async (req, res) => {
   const { id } = req.params;
 
   try {
-    const result = await pool.query(`
+    const result = await req.db.query(`
       DELETE FROM appointments
       WHERE id = $1
       RETURNING id

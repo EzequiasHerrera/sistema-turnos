@@ -1,6 +1,4 @@
-import pool from '../config/db.js';
 
-const phases = new Set(['removal', 'cuticle_prep', 'application_finishing', 'polish_art']);
 const actions = {
   start: { from: ['idle'], to: 'running' },
   pause: { from: ['running'], to: 'paused' },
@@ -34,7 +32,7 @@ const getSnapshot = async (db, id) => {
 
 export const getAppointmentTimerHistory = async (req, res) => {
   try {
-    const { rows } = await pool.query(`
+    const { rows } = await req.db.query(`
       SELECT timer.appointment_id, appointment.start_time, timer.phase, timer.elapsed_ms
       FROM appointment_timers AS timer
       JOIN appointments AS appointment ON appointment.id = timer.appointment_id
@@ -57,7 +55,7 @@ export const getAppointmentTimers = async (req, res) => {
   if (!isValidId(id)) return res.sendStatus(400);
 
   try {
-    const snapshot = await getSnapshot(pool, id);
+    const snapshot = await getSnapshot(req.db, id);
     if (!snapshot) return res.sendStatus(404);
 
     return res.set('Cache-Control', 'no-store').json(snapshot);
@@ -72,7 +70,7 @@ export const updateAppointmentTimer = async (req, res) => {
   const { action, version } = req.body ?? {};
 
   if (
-    !isValidId(id) || !phases.has(phase) ||
+    !isValidId(id) || !(/^[a-z0-9_-]{1,64}$/.test(phase)) ||
     typeof action !== 'string' || !Object.hasOwn(actions, action) ||
     !Number.isInteger(version) || version < 0
   ) {
@@ -81,8 +79,7 @@ export const updateAppointmentTimer = async (req, res) => {
 
   let db;
   try {
-    db = await pool.connect();
-    await db.query('BEGIN');
+    db = await req.db.connect();
 
     // Lock the appointment so the first action and simultaneous edits are serialized.
     const appointment = await db.query('SELECT id FROM appointments WHERE id = $1 FOR UPDATE', [id]);
@@ -91,6 +88,11 @@ export const updateAppointmentTimer = async (req, res) => {
       return res.sendStatus(404);
     }
 
+    const definition = await db.query('SELECT phase FROM appointment_phases WHERE phase = $1', [phase]);
+    if (!definition.rowCount) {
+      await db.query('ROLLBACK');
+      return res.sendStatus(404);
+    }
     const snapshot = await getSnapshot(db, id);
     const timer = snapshot.timers[phase] ?? idleTimer;
     const transition = actions[action];

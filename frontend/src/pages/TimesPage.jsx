@@ -1,10 +1,12 @@
+import { useAccount } from "../accountContext.js";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getAppointmentTimerHistory } from "../services/appointmentService.js";
-import { formatDuration, timerPhases } from "../utils/appointmentTimers.js";
+import { formatDuration } from "../utils/appointmentTimers.js";
 import { parseAppointmentTime } from "../utils/dateUtils.js";
 
 const TimesPage = () => {
+    const { phases: definitions } = useAccount();
     const { t, i18n } = useTranslation();
     const locale = i18n.resolvedLanguage === "pt-BR" ? "pt-BR" : "es-AR";
     const [measurements, setMeasurements] = useState(null);
@@ -24,15 +26,15 @@ const TimesPage = () => {
         return () => controller.abort();
     }, [loadAttempt]);
 
-    const phases = timerPhases.map((key) => {
+    const phases = definitions.map(({ id: key, name }) => {
         const history = measurements?.filter((row) => row.phase === key) ?? [];
         const sum = history.reduce((total, row) => total + row.elapsed_ms, 0);
 
-        return { key, history, average: history.length ? sum / history.length : null };
+        return { key, name: name ?? t("timers.phases." + key), history, average: history.length ? sum / history.length : null };
     });
     const activePhase = phases.find(({ key }) => key === selectedPhase)
         ?? phases.find(({ history }) => history.length) ?? phases[0];
-    const recent = activePhase.history.slice(-8);
+    const recent = (activePhase?.history ?? []).slice(-8);
     const chartMaximum = Math.max(1, ...recent.map(({ elapsed_ms }) => elapsed_ms));
     const shortDate = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit" });
     const fullDate = new Intl.DateTimeFormat(locale, { dateStyle: "short" });
@@ -70,12 +72,13 @@ const TimesPage = () => {
             )}
             {!measurements && !loadError && <p role="status">{t("times.loading")}</p>}
 
-            {measurements && (
+            {measurements && !activePhase && <p>{t("account.noPhases")}</p>}
+            {measurements && activePhase && (
                 <>
                     <section aria-labelledby="phase-averages">
                         <h2 id="phase-averages">{t("times.averages")}</h2>
                         <div className="times-page__phases">
-                            {phases.map(({ key, average, history }) => (
+                            {phases.map(({ key, name, average, history }) => (
                                 <button
                                     type="button"
                                     className="times-page__phase"
@@ -84,7 +87,7 @@ const TimesPage = () => {
                                     aria-controls="phase-history"
                                     onClick={() => setSelectedPhase(key)}
                                 >
-                                    <span>{t(`timers.phases.${key}`)}</span>
+                                    <span>{name}</span>
                                     <strong>{average === null ? "—" : formatDuration(average)}</strong>
                                     <small>{t("times.appointmentCount", { count: history.length })}</small>
                                 </button>
@@ -93,7 +96,7 @@ const TimesPage = () => {
                     </section>
 
                     <section className="times-page__panel" id="phase-history" aria-labelledby="history-title">
-                        <h2 id="history-title">{t("times.history", { phase: t(`timers.phases.${activePhase.key}`) })}</h2>
+                        <h2 id="history-title">{t("times.history", { phase: activePhase.name })}</h2>
                         {recent.length > 1 && (
                             <figure className="times-page__chart" aria-hidden="true">
                                 <figcaption>{t("times.recent", { count: recent.length })}</figcaption>

@@ -1,3 +1,5 @@
+import TimeSelect from "./TimeSelect.jsx";
+import { useAccount } from "../accountContext.js";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getClients, createClients } from "../services/clientsService.js";
@@ -14,38 +16,11 @@ const formatDateForInput = (date) => {
     return `${year}-${month}-${day}`;
 };
 
-const clockOptions = (size) => Array.from({ length: size }, (_, index) => String(index).padStart(2, "0"));
-const hours = clockOptions(24);
-const minutes = clockOptions(60);
-
-const TimeSelect = ({ label, value, disabled, onChange }) => {
-    const { t } = useTranslation();
-    const [hour = "", minute = ""] = value.split(":");
-
-    return (
-        <fieldset className="appointment-modal__time">
-            <legend>{label}</legend>
-            <div className="appointment-modal__hours">
-                <select aria-label={label + " · " + t("clockHour")} value={hour}
-                    onChange={(event) => onChange(event.target.value + ":" + (minute || "00"))}
-                    required disabled={disabled}>
-                    <option value="" disabled>{t("clockHour")}</option>
-                    {hours.map((option) => <option key={option}>{option}</option>)}
-                </select>
-                <select aria-label={label + " · " + t("clockMinute")} value={minute}
-                    onChange={(event) => onChange(hour + ":" + event.target.value)}
-                    required disabled={disabled}>
-                    <option value="" disabled>{t("clockMinute")}</option>
-                    {minutes.map((option) => <option key={option}>{option}</option>)}
-                </select>
-            </div>
-        </fieldset>
-    );
-};
-
 const AppointmentModal = ({ selectedDate, appointment = null, onClose, onCreated }) => {
     const { t } = useTranslation();
 
+    const { workHours } = useAccount();
+    const [saveError, setSaveError] = useState("");
     const isEditing = Boolean(appointment);
     const [clients, setClients] = useState([]);
     const [isWaitingForResponse, setIsWaitingForResponse] = useState(false);
@@ -99,6 +74,18 @@ const AppointmentModal = ({ selectedDate, appointment = null, onClose, onCreated
             return;
         }
 
+        setSaveError("");
+        const changingTime = !appointment || appointment.start_time.slice(0, 10) !== formData.date ||
+            appointment.start_time.slice(11, 16) !== startTime || appointment.end_time.slice(11, 16) !== endTime;
+        if (workHours && changingTime) {
+            const weekday = new Date(formData.date + "T12:00:00").getDay();
+            const day = workHours[weekday];
+            if (!day || startTime < day.start || endTime > day.end) {
+                setSaveError("outsideHours");
+                return;
+            }
+        }
+
         const appointmentData = {
             client_id: Number(formData.client_id),
             start_time: `${formData.date}T${startTime}:00`,
@@ -118,7 +105,7 @@ const AppointmentModal = ({ selectedDate, appointment = null, onClose, onCreated
 
             onCreated();
         } catch (error) {
-            console.error("Error al crear el turno", error);
+            setSaveError(error.message === "outside_work_hours" ? "outsideHours" : "error");
         } finally {
             setIsWaitingForResponse(false);
         }
@@ -285,6 +272,7 @@ const AppointmentModal = ({ selectedDate, appointment = null, onClose, onCreated
                     />
                 </div>
 
+                {saveError && <p role="alert">{t("account." + saveError)}</p>}
                 <button
                     className="appointment-modal__submit"
                     type="submit"

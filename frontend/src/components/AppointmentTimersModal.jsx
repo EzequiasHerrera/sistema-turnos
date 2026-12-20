@@ -1,13 +1,15 @@
+import { useAccount } from "../accountContext.js";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Modal from "./Modal.jsx";
 import { getAppointmentTimers, updateAppointmentTimer } from "../services/appointmentService.js";
-import { formatDuration, timerPhases } from "../utils/appointmentTimers.js";
+import { formatDuration } from "../utils/appointmentTimers.js";
 
 const idleTimer = { status: "idle", elapsed_ms: 0, started_at: null, version: 0 };
 const primaryActions = { idle: "start", running: "pause", paused: "resume" };
 
 const AppointmentTimersModal = ({ appointment, onClose }) => {
+    const { phases } = useAccount();
     const { t, i18n } = useTranslation();
     const locale = i18n.resolvedLanguage === "pt-BR" ? "pt-BR" : "es-AR";
     const [snapshot, setSnapshot] = useState(null);
@@ -94,13 +96,15 @@ const AppointmentTimersModal = ({ appointment, onClose }) => {
 
             {!snapshot && !error && <p role="status">{t("timers.loading")}</p>}
 
-            {snapshot && (
+            {snapshot && phases.length === 0 && <p>{t("account.noPhases")}</p>}
+
+            {snapshot && phases.length > 0 && (
                 <ul className="appointment-timers" aria-busy={saving}>
-                    {timerPhases.map((phase) => {
+                    {phases.map(({ id: phase, name }) => {
                         const timer = snapshot.timers[phase] ?? idleTimer;
                         const action = primaryActions[timer.status];
                         const canFinish = timer.status === "running" || timer.status === "paused";
-                        const phaseName = t(`timers.phases.${phase}`);
+                        const phaseName = name ?? t(`timers.phases.${phase}`);
                         const runningMs = timer.started_at
                             ? Math.max(0, now + snapshot.clockOffset - Date.parse(timer.started_at))
                             : 0;

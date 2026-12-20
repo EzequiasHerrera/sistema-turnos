@@ -1,9 +1,8 @@
-import pool from '../config/db.js';
 
 //GET CLIENTS
 export const getClients = async (req, res) => {
     try {
-        const result = await pool.query(`
+        const result = await req.db.query(`
            SELECT
             clients.id,
             clients.name,
@@ -25,7 +24,7 @@ export const getClientById = async (req, res) => {
     const id = req.params.id;
 
     try {
-        const result = await pool.query(`
+        const result = await req.db.query(`
            SELECT
             clients.id,
             clients.name,
@@ -56,7 +55,7 @@ export const createClient = async (req, res) => {
     }
 
     try {
-        const result = await pool.query(`
+        const result = await req.db.query(`
             INSERT INTO clients (name, phone)
             VALUES ($1, $2)
             RETURNING *
@@ -82,7 +81,7 @@ export const updateClient = async (req, res) => {
     }
 
     try {
-        const result = await pool.query(`
+        const result = await req.db.query(`
            UPDATE clients
            SET name = $2,
                phone = $3
@@ -107,7 +106,7 @@ export const toggleClientStatus = async (req, res) => {
     const id = req.params.id;
 
     try {
-        const result = await pool.query(`
+        const result = await req.db.query(`
            UPDATE clients
            SET is_active = NOT is_active
            WHERE clients.id = $1
@@ -130,7 +129,7 @@ export const deleteClient = async (req, res) => {
     const { id } = req.params;
 
     try {
-        const result = await pool.query(
+        const result = await req.db.query(
             `DELETE FROM clients WHERE id = $1 RETURNING id`,
             [id]
         );

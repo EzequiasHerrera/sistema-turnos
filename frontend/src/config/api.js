@@ -1,4 +1,7 @@
-const baseUrl = (import.meta.env.VITE_API_URL || "https://sistema-turnos-seven.vercel.app")
-    .replace(/\/+$/, "");
+export const API_URL = "/api/";
 
-export const API_URL = baseUrl.endsWith("/api") ? `${baseUrl}/` : `${baseUrl}/api/`;
+export async function privateFetch(url, options) {
+    const response = await fetch(url, options);
+    if (response.status === 401) window.dispatchEvent(new Event("booking-session-expired"));
+    return response;
+}

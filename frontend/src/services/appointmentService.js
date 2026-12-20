@@ -1,8 +1,8 @@
-import { API_URL } from "../config/api.js";
+import { API_URL, privateFetch } from "../config/api.js";
 
 // GET ALL APPOINTMENTS
 export const getAppointments = async () => {
-    const response = await fetch(`${API_URL}appointments`);
+    const response = await privateFetch(`${API_URL}appointments`);
 
     if (!response.ok) {
         throw new Error("No se pudieron obtener los turnos");
@@ -13,7 +13,7 @@ export const getAppointments = async () => {
 
 // GET APPOINTMENTS BY CLIENT ID
 export const getAppointmentsByClientId = async (clientId) => {
-    const response = await fetch(
+    const response = await privateFetch(
         `${API_URL}appointments/client/${clientId}`
     );
 
@@ -25,7 +25,7 @@ export const getAppointmentsByClientId = async (clientId) => {
 };
 
 export const getAppointmentTimers = async (id, signal) => {
-    const response = await fetch(`${API_URL}appointments/${id}/timers`, { signal });
+    const response = await privateFetch(`${API_URL}appointments/${id}/timers`, { signal });
 
     if (!response.ok) throw new Error("No se pudieron obtener los cronómetros");
 
@@ -33,7 +33,7 @@ export const getAppointmentTimers = async (id, signal) => {
 };
 
 export const getAppointmentTimerHistory = async (signal) => {
-    const response = await fetch(`${API_URL}appointments/timer-history`, { signal });
+    const response = await privateFetch(`${API_URL}appointments/timer-history`, { signal });
 
     if (!response.ok) throw new Error("No se pudo obtener el historial de tiempos");
 
@@ -41,7 +41,7 @@ export const getAppointmentTimerHistory = async (signal) => {
 };
 
 export const updateAppointmentTimer = async (id, phase, action, version) => {
-    const response = await fetch(`${API_URL}appointments/${id}/timers/${phase}`, {
+    const response = await privateFetch(`${API_URL}appointments/${id}/timers/${phase}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, version }),
@@ -56,7 +56,7 @@ export const updateAppointmentTimer = async (id, phase, action, version) => {
 
 // CREATE APPOINTMENT
 export const createAppointment = async (appointmentData) => {
-    const response = await fetch(`${API_URL}appointments`, {
+    const response = await privateFetch(`${API_URL}appointments`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -65,7 +65,8 @@ export const createAppointment = async (appointmentData) => {
     });
 
     if (!response.ok) {
-        throw new Error("No se pudo crear el turno");
+        const payload = await response.json().catch(() => null);
+        throw new Error(payload?.code || "No se pudo crear el turno");
     }
 
     return response.json();
@@ -73,7 +74,7 @@ export const createAppointment = async (appointmentData) => {
 
 // UPDATE FULL APPOINTMENT
 export const updateAppointment = async (id, appointmentData) => {
-    const response = await fetch(`${API_URL}appointments/${id}`, {
+    const response = await privateFetch(`${API_URL}appointments/${id}`, {
         method: "PUT",
         headers: {
             "Content-Type": "application/json",
@@ -82,7 +83,8 @@ export const updateAppointment = async (id, appointmentData) => {
     });
 
     if (!response.ok) {
-        throw new Error("No se pudo actualizar el turno");
+        const payload = await response.json().catch(() => null);
+        throw new Error(payload?.code || "No se pudo actualizar el turno");
     }
 
     return response.json();
@@ -90,7 +92,7 @@ export const updateAppointment = async (id, appointmentData) => {
 
 // UPDATE APPOINTMENT PAYMENT
 export const updateAppointmentPayment = async (id, appointmentPaymentData) => {
-    const response = await fetch(`${API_URL}appointments/${id}/payment`, {
+    const response = await privateFetch(`${API_URL}appointments/${id}/payment`, {
         method: "PATCH",
         headers: {
             "Content-Type": "application/json",
@@ -99,7 +101,8 @@ export const updateAppointmentPayment = async (id, appointmentPaymentData) => {
     });
 
     if (!response.ok){
-        throw new Error("No se pudo actualizar el turno"); 
+        const payload = await response.json().catch(() => null);
+        throw new Error(payload?.code || "No se pudo actualizar el turno");
     }
 
     return response.json();
@@ -107,7 +110,7 @@ export const updateAppointmentPayment = async (id, appointmentPaymentData) => {
 
 // UPDATE APPOINTMENT STATUS
 export const updateAppointmentStatus = async (id, status) => {
-    const response = await fetch(
+    const response = await privateFetch(
         `${API_URL}appointments/${id}/status`,
         {
             method: "PATCH",
@@ -127,7 +130,7 @@ export const updateAppointmentStatus = async (id, status) => {
 
 // DELETE APPOINTMENT BY ID
 export const deleteAppointment = async (id) => {
-    const response = await fetch(`${API_URL}appointments/${id}`, {
+    const response = await privateFetch(`${API_URL}appointments/${id}`, {
         method: "DELETE",
     });
 

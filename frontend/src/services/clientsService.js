@@ -1,8 +1,8 @@
-import { API_URL } from "../config/api.js";
+import { API_URL, privateFetch } from "../config/api.js";
 
 // GET ALL CLIENTS
 export const getClients = async () => {
-    const response = await fetch(`${API_URL}clients`);
+    const response = await privateFetch(`${API_URL}clients`);
 
     if (!response.ok) {
         throw new Error(`Error al obtener clientes: ${response.status}`);
@@ -13,7 +13,7 @@ export const getClients = async () => {
 
 // CREATE CLIENT
 export const createClients = async (clientData) => {
-    const response = await fetch(`${API_URL}clients`, {
+    const response = await privateFetch(`${API_URL}clients`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -30,7 +30,7 @@ export const createClients = async (clientData) => {
 
 // DELETE CLIENT
 export const deleteClient = async (id) => {
-    const response = await fetch(`${API_URL}clients/${id}`, {
+    const response = await privateFetch(`${API_URL}clients/${id}`, {
         method: "DELETE",
     });
 
@@ -43,7 +43,7 @@ export const deleteClient = async (id) => {
 
 // UPDATE CLIENT
 export const updateClient = async (id, clientData) => {
-    const response = await fetch(`${API_URL}clients/${id}`, {
+    const response = await privateFetch(`${API_URL}clients/${id}`, {
         method: "PUT",
         headers: {
             "Content-Type": "application/json",

@@ -4,19 +4,22 @@ import CalendarPage from "./pages/CalendarPage.jsx";
 import ClientsPage from "./pages/ClientsPage.jsx";
 import FinancesPage from "./pages/FinancesPage.jsx";
 import TimesPage from "./pages/TimesPage.jsx";
+import AdminPage from "./pages/AdminPage.jsx";
+import SettingsPage from "./pages/SettingsPage.jsx";
+import { useAccount } from "./accountContext.js";
 import logo from "./assets/logo.jpg";
 
 function App() {
     const { t, i18n } = useTranslation();
 
+    const { accent, avatar, isAdmin } = useAccount();
+
     return (
-        <main className="app">
+        <main className="app" style={{ "--account-accent": accent }}>
             <nav className="main-navigation" aria-label={t("navigation")}>
-                <img
-                    src={logo}
-                    alt="Logo"
-                    className="nav-logo"
-                />
+                <NavLink to="/settings" className="profile-link" aria-label={t("account.settings")}>
+                    <img src={avatar || logo} alt="" className="nav-logo" />
+                </NavLink>
 
                 <NavLink
                     to="/"
@@ -74,10 +77,13 @@ function App() {
                 </button>
             </div>
 
+            {isAdmin && <NavLink to="/admin" className="nav-button">{t("account.admin")}</NavLink>}
             <Routes>
+                <Route path="/admin" element={<AdminPage />} />
                 <Route path="/" element={<CalendarPage />} />
                 <Route path="/clients" element={<ClientsPage />} />
                 <Route path="/finances" element={<FinancesPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/times" element={<TimesPage />} />
             </Routes>
         </main>

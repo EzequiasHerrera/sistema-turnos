@@ -1,9 +1,11 @@
+import { useAccount } from "../accountContext.js";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getCalendarDays } from "../utils/calendarUtils.js";
 import { appointmentOverlapsDate, isSameDate } from "../utils/dateUtils.js";
 
 const Calendar = ({ selectedDate, onSelectedDate, appointments, setEditingAppointment, setIsAppointmentModalOpen }) => {
+    const { workHours } = useAccount();
     const { t, i18n } = useTranslation();
 
     const [currentDate, setCurrentDate] = useState(() => new Date());
@@ -73,6 +75,7 @@ const Calendar = ({ selectedDate, onSelectedDate, appointments, setEditingAppoin
                             }}
                             type="button"
                             className={`calendar-day
+                                ${workHours && !workHours[day.date.getDay()] ? "day-closed" : ""}
                                 ${!day.isCurrentMonth ? "outside-month" : ""}
                                 ${isSameDate(day.date, selectedDate) ? "is-selected" : ""}
                                 ${isSameDate(day.date, new Date()) ? "is-today" : ""}

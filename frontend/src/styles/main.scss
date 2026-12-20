@@ -211,3 +211,81 @@ hr {
     animation-iteration-count: 1 !important;
   }
 }
+.profile-link {
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.app {
+  .nav-button.is-active,
+  .appointment-modal__submit,
+  .appointment-timers-button--primary,
+  .add-appointment {
+    background: var(--account-accent, #e1c5d7);
+    color: CanvasText;
+  }
+
+  .calendar-day.day-closed,
+  .daily-schedule__hour.day-closed {
+    background: #ddd;
+    color: #404040;
+  }
+}
+
+.account-card form,
+.account-card label:not(.account-check),
+.account-settings {
+  display: grid;
+  gap: .75rem;
+}
+
+.account-card input:not([type="checkbox"]) {
+  max-width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  box-sizing: border-box;
+}
+
+.account-check {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 40px;
+}
+
+.account-card fieldset:not(.appointment-modal__time) {
+  min-width: 0;
+  border: 1px solid #d6d6d6;
+}
+
+.account-work-day + .account-work-day { border-top: 1px solid #e5e5e5; }
+
+.account-work-times {
+  display: grid;
+  gap: .5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.account-avatar { cursor: pointer; }
+
+.account-avatar img {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: white;
+}
+
+.account-work-times .appointment-modal__hours { gap: .25rem; }
+.account-work-times select { min-width: 0; min-height: 40px; }
+
+.subscription-notice {
+  box-sizing: border-box;
+  width: min(100% - 2rem, 32rem);
+  margin: 1rem auto 0;
+  padding: .75rem 1rem;
+  border-radius: .5rem;
+  background: #fff5d8;
+  color: #583b00;
+}

@@ -1,5 +1,3 @@
-export const timerPhases = ["removal", "cuticle_prep", "application_finishing", "polish_art"];
-
 export const formatDuration = (elapsedMs) => {
     const seconds = Math.floor(elapsedMs / 1000);
 

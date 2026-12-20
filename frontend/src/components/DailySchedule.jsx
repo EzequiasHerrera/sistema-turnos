@@ -1,13 +1,16 @@
+import { useAccount } from "../accountContext.js";
 import { useTranslation } from "react-i18next";
 import { dateAtHour, parseAppointmentTime } from "../utils/dateUtils.js";
 
-const openingHour = 8;
-const closingHour = 20;
-const hours = Array.from({ length: closingHour - openingHour }, (_, index) => openingHour + index);
 const hourLabel = (hour) => `${String(hour).padStart(2, "0")}:00`;
 
 const DailySchedule = ({ date, appointments, renderAppointment }) => {
     const { t } = useTranslation();
+    const { workHours } = useAccount();
+    const slot = workHours?.[date.getDay()];
+    const openingHour = slot ? Math.min(8, Number(slot.start.slice(0, 2))) : 8;
+    const closingHour = slot ? Math.max(20, Math.ceil(Number(slot.end.slice(0, 2)) + Number(slot.end.slice(3)) / 60)) : 20;
+    const hours = Array.from({ length: closingHour - openingHour }, (_, index) => openingHour + index);
     const opening = dateAtHour(date, openingHour);
     const closing = dateAtHour(date, closingHour);
     const nextDay = dateAtHour(date, 24);
@@ -32,17 +35,18 @@ const DailySchedule = ({ date, appointments, renderAppointment }) => {
                 {hours.map((hour) => {
                     const startOfHour = dateAtHour(date, hour);
                     const endOfHour = dateAtHour(date, hour + 1);
+                    const blocked = workHours && (!slot || hourLabel(hour + 1) <= slot.start || hourLabel(hour) >= slot.end);
                     const starting = entries.filter(({ start }) => start >= startOfHour && start < endOfHour);
                     const continuing = entries.filter(({ appointment, start, end }) =>
                         appointment.status !== "cancelled" && start < startOfHour && end > startOfHour
                     );
 
                     return (
-                        <li className="daily-schedule__hour" key={hour}>
+                        <li className={blocked ? "daily-schedule__hour day-closed" : "daily-schedule__hour"} key={hour}>
                             <time dateTime={hourLabel(hour)}>{hourLabel(hour)}</time>
                             <div className="daily-schedule__entries">
                                 {starting.length === 0 && continuing.length === 0 && (
-                                    <span className="daily-schedule__empty">{t("dailySchedule.empty")}</span>
+                                    <span className="daily-schedule__empty">{t(blocked ? "account.closed" : "dailySchedule.empty")}</span>
                                 )}
                                 {continuing.map(({ appointment, end }) => (
                                     <div key={appointment.id} className="daily-schedule__continuing">
