@@ -30,7 +30,7 @@ cuenta comienza con listas vacías.
 Ejecutar `node scripts/account.js nicki` desde `backend`, pasando la contraseña
 por stdin desde una entrada protegida. Usar el mismo comando con otro nombre
 para aprovisionar otra cuenta o restablecer su contraseña. El restablecimiento
-revoca sesiones. Usar una contraseña única de al menos 15 caracteres. Entregar
+revoca sesiones. Usar una contraseña única de al menos 8 caracteres. Entregar
 las credenciales por un canal privado. El API no habilita el registro público.
 
 Antes de abrir el acceso público, invalidar las credenciales de base utilizadas

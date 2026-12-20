@@ -24,7 +24,7 @@
         "newPassword": "Nova senha",
         "confirmPassword": "Repetir senha",
         "passwordMismatch": "As senhas devem ser iguais.",
-        "invalidNewPassword": "Escolha outra senha com pelo menos 15 caracteres.",
+        "invalidNewPassword": "Escolha outra senha com pelo menos 8 caracteres.",
         "passwordChanged": "Senha alterada. Entre com sua nova senha.",
         "overdueNotice": "Sua assinatura está vencida.",
         "dueNotice_zero": "Sua assinatura vence hoje.",

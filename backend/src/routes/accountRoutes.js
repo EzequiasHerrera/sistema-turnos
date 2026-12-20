@@ -107,7 +107,7 @@ router.post('/logout', async (req, res) => {
 router.post('/password', async (req, res) => {
   const { password } = req.body ?? {};
   if (!req.account.temporary_password_until || typeof password !== 'string' ||
-      [...password].length < 15 || Buffer.byteLength(password) > 256) return res.sendStatus(400);
+      [...password].length < 8 || Buffer.byteLength(password) > 256) return res.sendStatus(400);
   const { rows: [current] } = await pool.query('SELECT password_hash FROM app_accounts WHERE id = $1', [req.account.id]);
   if (await matchesPassword(password, current?.password_hash)) return res.sendStatus(400);
   const passwordHash = await hashPassword(password);

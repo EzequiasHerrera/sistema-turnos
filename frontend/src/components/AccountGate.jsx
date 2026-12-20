@@ -88,7 +88,7 @@ export default function AccountGate({ children }) {
                     <h1>{t("account.changePassword")}</h1>
                     {status && <p role="alert">{t("account." + status)}</p>}
                     <form onSubmit={changePassword}>
-                        <label>{t("account.newPassword")}<input name="password" type="password" autoComplete="new-password" minLength={15} maxLength={256} required /></label>
+                        <label>{t("account.newPassword")}<input name="password" type="password" autoComplete="new-password" minLength={8} maxLength={256} required /></label>
                         <label>{t("account.confirmPassword")}<input name="confirmPassword" type="password" autoComplete="new-password" required /></label>
                         <button className="appointment-timers-button" disabled={busy}>{t("account.save")}</button>
                     </form>

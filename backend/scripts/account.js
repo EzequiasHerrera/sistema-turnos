@@ -13,7 +13,7 @@ try {
     if (Buffer.byteLength(password) > 260) throw new Error('Contraseña demasiado larga.');
   }
   password = password.replace(/\r?\n$/, '');
-  if (password.length < 15 || Buffer.byteLength(password) > 256) throw new Error('Usá al menos 15 caracteres y hasta 256 bytes.');
+  if ([...password].length < 8 || Buffer.byteLength(password) > 256) throw new Error('Usá al menos 8 caracteres y hasta 256 bytes.');
   const hash = await hashPassword(password);
   await pool.query(
     `WITH account AS (

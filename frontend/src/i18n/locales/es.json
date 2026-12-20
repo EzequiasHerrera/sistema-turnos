@@ -24,7 +24,7 @@
         "newPassword": "Nueva contraseña",
         "confirmPassword": "Repetir contraseña",
         "passwordMismatch": "Las contraseñas deben coincidir.",
-        "invalidNewPassword": "Elegí otra contraseña de al menos 15 caracteres.",
+        "invalidNewPassword": "Elegí otra contraseña de al menos 8 caracteres.",
         "passwordChanged": "Contraseña cambiada. Iniciá sesión con tu nueva contraseña.",
         "overdueNotice": "Tu suscripción está vencida.",
         "dueNotice_zero": "Tu suscripción vence hoy.",
