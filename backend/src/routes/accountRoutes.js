@@ -21,7 +21,7 @@ const validSchedule = (schedule) => schedule === null || (Array.isArray(schedule
 
 async function profile(account) {
   const subscription = { lastPaidOn: account.last_paid_on ?? null, dueOn: account.subscription_due_on ?? null };
-  if (account.temporary_password_until) return { mustChangePassword: true };
+  if (account.temporary_password_until) return { mustChangePassword: true, username: account.username };
   const { rows } = await accountDatabase(account.id).query(
     'SELECT phase AS id, name FROM appointment_phases ORDER BY created_at, phase'
   );
