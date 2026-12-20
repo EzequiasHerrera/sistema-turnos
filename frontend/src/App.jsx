@@ -1,4 +1,4 @@
-import { NavLink, Route, Routes } from "react-router-dom";
+import { Navigate, NavLink, Route, Routes } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import CalendarPage from "./pages/CalendarPage.jsx";
 import ClientsPage from "./pages/ClientsPage.jsx";
@@ -13,6 +13,9 @@ function App() {
     const { t, i18n } = useTranslation();
 
     const { accent, avatar, isAdmin } = useAccount();
+    const links = isAdmin
+        ? [["/admin", "account.admin"]]
+        : [["/", "calendar"], ["/clients", "clients"], ["/finances", "finances"], ["/times", "times.navigation"]];
 
     return (
         <main className="app" style={{ "--account-accent": accent }}>
@@ -21,44 +24,13 @@ function App() {
                     <img src={avatar || logo} alt="" className="nav-logo" />
                 </NavLink>
 
-                <NavLink
-                    to="/"
-                    end
-                    className={({ isActive }) =>
+                {links.map(([path, label]) => (
+                    <NavLink key={path} to={path} end className={({ isActive }) =>
                         `nav-button ${isActive ? "is-active" : ""}`
-                    }
-                >
-                    {t("calendar")}
-                </NavLink>
-
-                <NavLink
-                    to="/clients"
-                    className={({ isActive }) =>
-                        `nav-button ${isActive ? "is-active" : ""}`
-                    }
-                >
-                    {t("clients")}
-                </NavLink>
-
-                <NavLink
-                    to="/finances"
-                    end
-                    className={({ isActive }) =>
-                        `nav-button ${isActive ? "is-active" : ""}`
-                    }
-                >
-                    {t("finances")}
-                </NavLink>
-
-                <NavLink
-                    to="/times"
-                    end
-                    className={({ isActive }) =>
-                        `nav-button ${isActive ? "is-active" : ""}`
-                    }
-                >
-                    {t("times.navigation")}
-                </NavLink>
+                    }>
+                        {t(label)}
+                    </NavLink>
+                ))}
             </nav>
 
             <div className="language-selector">
@@ -77,14 +49,22 @@ function App() {
                 </button>
             </div>
 
-            {isAdmin && <NavLink to="/admin" className="nav-button">{t("account.admin")}</NavLink>}
             <Routes>
-                <Route path="/admin" element={<AdminPage />} />
-                <Route path="/" element={<CalendarPage />} />
-                <Route path="/clients" element={<ClientsPage />} />
-                <Route path="/finances" element={<FinancesPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
-                <Route path="/times" element={<TimesPage />} />
+                {isAdmin ? (
+                    <>
+                        <Route path="/admin" element={<AdminPage />} />
+                        <Route path="*" element={<Navigate to="/admin" replace />} />
+                    </>
+                ) : (
+                    <>
+                        <Route path="/" element={<CalendarPage />} />
+                        <Route path="/clients" element={<ClientsPage />} />
+                        <Route path="/finances" element={<FinancesPage />} />
+                        <Route path="/times" element={<TimesPage />} />
+                        <Route path="*" element={<Navigate to="/" replace />} />
+                    </>
+                )}
             </Routes>
         </main>
     );

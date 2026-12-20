@@ -3,6 +3,28 @@ import { useTranslation } from "react-i18next";
 import { accountRequest } from "../services/accountService.js";
 import { subscriptionDays } from "../utils/subscription.js";
 import { AccountContext } from "../accountContext.js";
+import logo from "../assets/logo.jpg";
+
+function PasswordField({ id, name, label, ...props }) {
+    const { t } = useTranslation();
+    const [visible, setVisible] = useState(false);
+    return (
+        <div className="auth-field">
+            <label htmlFor={id}>{label}</label>
+            <div className="auth-password">
+                <input {...props} id={id} name={name} type={visible ? "text" : "password"} required />
+                <button type="button" onClick={() => setVisible(!visible)} aria-controls={id}
+                    aria-label={t(visible ? "account.hidePassword" : "account.showPassword")}>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                        <circle cx="12" cy="12" r="3" />
+                        {visible && <path d="m3 3 18 18" />}
+                    </svg>
+                </button>
+            </div>
+        </div>
+    );
+}
 
 export default function AccountGate({ children }) {
     const { t } = useTranslation();
@@ -10,6 +32,7 @@ export default function AccountGate({ children }) {
     const [status, setStatus] = useState("");
     const [busy, setBusy] = useState(false);
     const [attempt, setAttempt] = useState(0);
+    const [loginUsername, setLoginUsername] = useState("");
 
     useEffect(() => {
         const controller = new AbortController();
@@ -71,6 +94,7 @@ export default function AccountGate({ children }) {
         setStatus("");
         try {
             await accountRequest("password", "POST", { password });
+            setLoginUsername(account.username);
             setAccount(null);
             setStatus("passwordChanged");
         } catch (error) {
@@ -83,16 +107,17 @@ export default function AccountGate({ children }) {
 
     if (account?.mustChangePassword) {
         return (
-            <main className="app">
-                <section className="finance-card account-card">
+            <main className="app auth-page">
+                <section className="account-card auth-card">
                     <h1>{t("account.changePassword")}</h1>
                     {status && <p role="alert">{t("account." + status)}</p>}
-                    <form onSubmit={changePassword}>
-                        <label>{t("account.newPassword")}<input name="password" type="password" autoComplete="new-password" minLength={8} maxLength={256} required /></label>
-                        <label>{t("account.confirmPassword")}<input name="confirmPassword" type="password" autoComplete="new-password" required /></label>
-                        <button className="appointment-timers-button" disabled={busy}>{t("account.save")}</button>
+                    <form key="password-change" onSubmit={changePassword}>
+                        <input name="username" type="text" autoComplete="username" value={account.username} readOnly hidden />
+                        <PasswordField id="new-password" name="password" label={t("account.newPassword")} autoComplete="new-password" minLength={8} maxLength={256} />
+                        <PasswordField id="confirm-password" name="confirmPassword" label={t("account.confirmPassword")} autoComplete="new-password" maxLength={256} />
+                        <button className="nav-button account-action account-action--primary" disabled={busy}>{t("account.save")}</button>
                     </form>
-                    <button type="button" className="appointment-timers-button" onClick={logout}>{t("account.logout")}</button>
+                    <button type="button" className="nav-button account-action" onClick={logout}>{t("account.logout")}</button>
                 </section>
             </main>
         );
@@ -114,19 +139,26 @@ export default function AccountGate({ children }) {
     }
 
     return (
-        <main className="app">
-            <section className="finance-card account-card">
-                <h1>{t("account.login")}</h1>
+        <main className="app auth-page">
+            <section className="account-card auth-card">
+                <header className="auth-header">
+                    <img src={logo} alt="" />
+                    <h1>{t("account.welcome")}</h1>
+                    <p>{t("account.welcomeMessage")}</p>
+                </header>
                 {status && <p role="alert">{t("account." + status)}</p>}
                 {account === undefined ? (status
                     ? <button type="button" onClick={() => { setStatus(""); setAttempt(attempt + 1); }}>{t("times.retry")}</button>
                     : <p role="status">{t("account.loading")}</p>
                 ) : (
-                    <form onSubmit={login}>
-                        <label>{t("account.username")}<input name="username" autoComplete="username" maxLength={64} required /></label>
-                        <label>{t("account.password")}<input name="password" type="password" autoComplete="current-password" maxLength={256} required /></label>
+                    <form key="sign-in" onSubmit={login}>
+                        <label htmlFor="login-username">{t("account.username")}
+                            <input id="login-username" name="username" type="text" autoComplete="username" autoCapitalize="none"
+                                spellCheck={false} defaultValue={loginUsername} maxLength={64} required />
+                        </label>
+                        <PasswordField id="login-password" name="password" label={t("account.password")} autoComplete="current-password" maxLength={256} />
                         <label className="account-check"><input type="checkbox" name="remember" />{t("account.remember")}</label>
-                        <button className="appointment-timers-button appointment-timers-button--primary" disabled={busy}>{t("account.login")}</button>
+                        <button className="nav-button account-action account-action--primary" disabled={busy}>{t("account.enter")}</button>
                     </form>
                 )}
             </section>

@@ -47,13 +47,14 @@ export default function SettingsPage() {
     async function save(event) {
         event.preventDefault();
         setStatus("");
-        if (limited && schedule.some((day) => day && day.start >= day.end)) {
+        if (!account.isAdmin && limited && schedule.some((day) => day && day.start >= day.end)) {
             setStatus("invalidHours");
             return;
         }
         setBusy(true);
         try {
-            account.setAccount(await accountRequest("settings", "PUT", { accent: color, avatar, workHours: limited ? schedule : null }));
+            const workHours = account.isAdmin ? account.workHours : limited ? schedule : null;
+            account.setAccount(await accountRequest("settings", "PUT", { accent: color, avatar, workHours }));
             setStatus("saved");
         } catch {
             setStatus("error");
@@ -95,7 +96,7 @@ export default function SettingsPage() {
                 </label>
                 {avatar && <button type="button" onClick={() => setAvatar(null)}>{t("account.removePhoto")}</button>}
                 <label>{t("account.color")}<input type="color" value={color} onChange={(event) => setColor(event.target.value)} /></label>
-                <fieldset>
+                {!account.isAdmin && <fieldset>
                     <legend>{t("account.workHours")}</legend>
                     <label className="account-check"><input type="checkbox" checked={limited} onChange={(event) => setLimited(event.target.checked)} />{t("account.limitHours")}</label>
                     {limited && schedule.map((day, index) => {
@@ -110,15 +111,15 @@ export default function SettingsPage() {
                             </div>
                         );
                     })}
-                </fieldset>
+                </fieldset>}
                 <button className="appointment-timers-button appointment-timers-button--primary" disabled={busy}>{t("account.save")}</button>
             </form>
-            <form className="finance-card account-card" onSubmit={addPhase}>
+            {!account.isAdmin && <form className="finance-card account-card" onSubmit={addPhase}>
                 <h2>{t("account.phases")}</h2>
                 {account.phases.length > 0 && <ul>{account.phases.map(({ id, name }) => <li key={id}>{name ?? t("timers.phases." + id)}</li>)}</ul>}
                 <label>{t("account.phaseName")}<input required maxLength={80} value={phase} onChange={(event) => setPhase(event.target.value)} /></label>
                 <button className="appointment-timers-button" disabled={busy}>{t("account.addPhase")}</button>
-            </form>
+            </form>}
             {status && <p role="status">{t("account." + status)}</p>}
             <button className="appointment-timers-button" type="button" onClick={account.logout}>{t("account.logout")}</button>
         </section>

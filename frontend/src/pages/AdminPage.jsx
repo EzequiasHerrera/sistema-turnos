@@ -1,9 +1,28 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { accountRequest } from "../services/accountService.js";
 import { useAccount } from "../accountContext.js";
 
 import { subscriptionDays } from "../utils/subscription.js";
+
+function UserDialog({ children, onClose, title }) {
+    const { t } = useTranslation();
+    const dialog = useRef(null);
+    useEffect(() => {
+        dialog.current.showModal();
+    }, []);
+
+    return (
+        <dialog ref={dialog} className="account-card admin-dialog" aria-labelledby="admin-user-title" onClose={onClose}>
+            <header>
+                <h2 id="admin-user-title">{title}</h2>
+                <button type="button" className="nav-button account-action" onClick={() => dialog.current.close()}
+                    aria-label={t("account.close")} autoFocus>×</button>
+            </header>
+            {children}
+        </dialog>
+    );
+}
 
 export default function AdminPage() {
     const { t, i18n } = useTranslation();
@@ -13,6 +32,8 @@ export default function AdminPage() {
     const [status, setStatus] = useState("");
     const [busy, setBusy] = useState(false);
     const [attempt, setAttempt] = useState(0);
+    const [selectedId, setSelectedId] = useState(null);
+    const user = users?.find(({ id }) => id === selectedId);
     const displayDate = new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: "short", timeZone: "UTC" });
 
     useEffect(() => {
@@ -43,37 +64,50 @@ export default function AdminPage() {
 
     if (!account.isAdmin) return <p role="alert">{t("account.adminDenied")}</p>;
 
+    const issuedPassword = issued && (
+        <section className="admin-issued" aria-live="polite">
+            <h3>{t("account.temporaryPassword")}</h3>
+            <strong>{issued.username}</strong>
+            <input aria-label={t("account.temporaryPassword")} value={issued.temporaryPassword} readOnly
+                autoComplete="off" onFocus={(event) => event.target.select()} />
+            <p>{t("account.temporaryInstructions")}</p>
+            <button className="nav-button account-action" type="button" onClick={() => setIssued(null)}>{t("account.hidePassword")}</button>
+        </section>
+    );
+    const days = subscriptionDays(user?.subscription_due_on);
+    const billing = days === null ? "noDueDate" : days < 0 ? "overdue" : days <= 7 ? "dueSoon" : "currentSubscription";
+
     return (
-        <section className="account-settings">
+        <section className="account-settings admin-page">
             <h1>{t("account.admin")}</h1>
             <form className="finance-card account-card" onSubmit={async (event) => {
                 event.preventDefault();
                 const form = event.currentTarget;
-                if (await run("admin", "POST", { username: new FormData(form).get("username") })) form.reset();
+                if (await run("admin", "POST", { username: new FormData(form).get("newAccountUsername") })) form.reset();
             }}>
                 <label>{t("account.username")}
-                    <input name="username" required minLength={3} maxLength={64} pattern="[A-Za-z0-9][A-Za-z0-9_.\-]{2,63}" autoComplete="off" />
+                    <input name="newAccountUsername" required minLength={3} maxLength={64} pattern={String.raw`[A-Za-z0-9][A-Za-z0-9_.\-]{2,63}`} autoComplete="off" />
                 </label>
-                <button className="appointment-timers-button" disabled={busy}>{t("account.createUser")}</button>
+                <button className="nav-button account-action account-action--primary" disabled={busy}>{t("account.createUser")}</button>
             </form>
-            {issued && (
-                <section className="finance-card account-card" aria-live="polite">
-                    <h2>{t("account.temporaryPassword")}</h2>
-                    <strong>{issued.username}</strong>
-                    <label>{t("account.temporaryPassword")}<input value={issued.temporaryPassword} readOnly onFocus={(event) => event.target.select()} /></label>
-                    <p>{t("account.temporaryInstructions")}</p>
-                    <button className="appointment-timers-button" type="button" onClick={() => setIssued(null)}>{t("account.hidePassword")}</button>
-                </section>
-            )}
-            {status && <p role="status">{t("account." + status)}</p>}
+            {!user && issuedPassword}
+            {!user && status && <p role="status">{t("account." + status)}</p>}
             {!users && !status && <p role="status">{t("account.loading")}</p>}
             {!users && status === "error" && <button type="button" onClick={() => { setStatus(""); setAttempt(attempt + 1); }}>{t("times.retry")}</button>}
-            {users?.map((user) => {
-                const days = subscriptionDays(user.subscription_due_on);
-                const billing = days === null ? "noDueDate" : days < 0 ? "overdue" : days <= 7 ? "dueSoon" : "currentSubscription";
-                return (
-                    <article className="finance-card account-card" key={user.id}>
-                        <h2>{user.username}</h2>
+            {users && (
+                <ul className="admin-users">
+                    {users.map(({ id, username }) => (
+                        <li key={id}>
+                            <button type="button" className="nav-button account-action" aria-haspopup="dialog" onClick={() => {
+                                setStatus("");
+                                setSelectedId(id);
+                            }}>{username}</button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            {user && (
+                    <UserDialog title={user.username} onClose={() => { setSelectedId(null); setStatus(""); }}>
                         <p>{t(user.suspended ? "account.suspended" : user.pending_setup ? "account.pendingSetup" : "account.activeUser")} · {t("account." + billing, { count: days ?? 0 })}</p>
                         {user.subscription_due_on && <small>{t("account.dueOn")} · {displayDate.format(new Date(user.subscription_due_on))}</small>}
                         <form key={String(user.last_paid_on) + user.subscription_due_on} onSubmit={(event) => {
@@ -86,19 +120,20 @@ export default function AdminPage() {
                         }}>
                             <label>{t("account.lastPaidOn")}<input name="lastPaidOn" type="date" defaultValue={user.last_paid_on ?? ""} /></label>
                             <label>{t("account.dueOn")}<input name="dueOn" type="date" defaultValue={user.subscription_due_on ?? ""} /></label>
-                            <button className="appointment-timers-button" disabled={busy}>{t("account.save")}</button>
+                            <button className="nav-button account-action account-action--save" disabled={busy}>{t("account.save")}</button>
                         </form>
-                        <button type="button" className="appointment-timers-button" disabled={busy}
+                        <button type="button" className={`nav-button account-action account-action--${user.suspended ? "save" : "danger"}`} disabled={busy}
                             onClick={() => run("admin/" + user.id + "/status", "PATCH", { suspended: !user.suspended })}>
                             {t(user.suspended ? "account.reactivate" : "account.suspend")}
                         </button>
-                        {!user.suspended && <button type="button" className="appointment-timers-button" disabled={busy}
+                        {!user.suspended && <button type="button" className="nav-button account-action account-action--warning" disabled={busy}
                             onClick={() => {
                                 if (window.confirm(t("account.confirmResetPassword"))) run("admin/" + user.id + "/temporary-password", "POST");
                             }}>{t("account.resetPassword")}</button>}
-                    </article>
-                );
-            })}
+                        {issued?.username === user.username && issuedPassword}
+                        {status && <p role="status">{t("account." + status)}</p>}
+                    </UserDialog>
+            )}
         </section>
     );
 }
